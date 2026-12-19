@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /diagnostico.html
+Disallow: /supabase/
+
+Sitemap: https://axiz.shop/sitemap.xml

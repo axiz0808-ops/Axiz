@@ -8,14 +8,18 @@ index.html          Sistema A: tienda pública (solo lectura)
 admin.html          Sistema B: panel de gestión (Supabase Auth + permiso de administrador)
 diagnostico.html    Pruebas previas al lanzamiento
 css/  js/           Estilos y lógica (js/config.js lleva las claves PÚBLICAS)
-supabase/schema.sql Tablas, RLS, bucket de fotos y realtime
+supabase/schema.sql Tablas, RLS, bucket de fotos y realtime (base)
+supabase/002_*.sql  Seguimiento de pedidos, códigos promocionales, audio y temporadas
+supabase/003_*.sql  Visitas, pago informado, soporte, optimización de políticas
+js/temporadas.js    Efectos y emblemas de temporada (Navidad, Año Nuevo, Reyes, Madre, Padre, Niño)
+404.html robots.txt sitemap.xml .nojekyll   Publicación y buscadores
 scripts/            Generador de js/config.js desde .env
 .env.example        Variables de entorno de referencia
 ```
 
 ## 1. Base de datos (Supabase)
 
-El esquema ya fue aplicado al proyecto **AXIZ** (`kyhuaigsvglcvdhjpfbw`). Si algún día creas otro proyecto, pega `supabase/schema.sql` en *SQL Editor > Run*.
+El esquema ya fue aplicado al proyecto **AXIZ** (`kyhuaigsvglcvdhjpfbw`). Si algún día creas otro proyecto, pega en *SQL Editor > Run*, en este orden: `supabase/schema.sql`, `002_seguimiento_promos_ambiente.sql` y `003_visitas_pagos_optimizacion.sql`.
 
 ### Crear tu usuario administrador (obligatorio, una sola vez)
 
@@ -67,3 +71,28 @@ El archivo `CNAME` ya contiene `axiz.shop`. Para activarlo:
 - Precios en USD. El inventario es por talla; el estado (disponible / últimas unidades / agotado) se calcula del total. "Últimas unidades" = 5 o menos.
 - El stock no se descuenta solo: el pedido se cierra por WhatsApp, así que descuentas desde el panel al confirmar el pago.
 - Prueba local: `python3 -m http.server 8000` y abre `http://localhost:8000`.
+
+## 5. Qué hay en el panel (admin.html)
+
+| Grupo | Sección | Para qué sirve |
+|---|---|---|
+| Inicio | **Resumen** | Visitas de hoy y totales, gráfico de 14 días, origen (TikTok, Instagram, WhatsApp), dispositivos y embudo visita → carrito → pago → pedido |
+| Ventas | **Pedidos** | Pedidos nuevos en tiempo real con aviso sonoro; estados Pedido recibido → Preparando → Gestionando envío → En camino → Entregado; etiqueta "Pago informado" o "Pagará por WhatsApp" |
+| Ventas | **Promociones** | Códigos de descuento por producto o generales |
+| Catálogo | **Productos** / **Apariencia** | Fotos, precios, estrella, próximamente / formato de la tienda |
+| Marca | **Diseño y bienvenida** | Colores, fondos y textos de bienvenida |
+| Marca | **Audio y temporadas** | Música ambiental (sube el audio aquí), sonidos de la tienda y temporada |
+| Ajustes | **Pagos y soporte** | WhatsApp de pedidos, WhatsApp de soporte técnico y datos de pago |
+
+Los audios se guardan en el bucket público `ambiente` de Supabase Storage y se suben desde *Audio y temporadas*. Usa solo música con licencia.
+
+## 6. Experiencia de compra
+
+- Cada compra abre WhatsApp con un mensaje formal (saludo según la hora, productos, total y código de seguimiento). La referencia de pago es opcional: el interruptor "Ya realicé el pago" cambia el texto del mensaje.
+- Pitido al agregar y barra "compra pendiente" con recordatorio si el cliente se detiene.
+- Botón flotante de soporte técnico (abajo a la derecha) que abre WhatsApp con "Necesito ayuda".
+- Seguimiento del pedido para el cliente con su código `AX-XXXXXXXX`.
+
+## 7. Seguridad
+
+Solo la clave publishable está en el repo. Las escrituras exigen que el correo esté en `administradores`. Las visitas no guardan datos personales. Desactiva el registro público de usuarios en Supabase Auth.

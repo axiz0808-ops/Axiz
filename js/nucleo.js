@@ -32,6 +32,8 @@ export const icons = {
   copiar:   svg('<rect x="8.5" y="8.5" width="11" height="11"/><path d="M15.5 8.5v-4h-11v11h4"/>'),
   enlace:   svg('<path d="M9 5.5H5.5v13h13V15"/><path d="M13 5.5h5.5V11M18.5 5.5 11 13"/>'),
   check:    svg('<path d="M5 12.5 10 17.5 19 7"/>'),
+  sonido:   svg('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>'),
+  silencio: svg('<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
   abajo:    svg('<path d="M4.5 9 12 16.5 19.5 9"/>')
 };
 
@@ -51,14 +53,28 @@ export async function copiarTexto(texto) {
 }
 
 let toastTimer;
-export function aviso(msg) {
+export function aviso(msg, ms = 2600) {
   let t = document.getElementById('aviso');
   if (!t) { t = document.createElement('div'); t.id = 'aviso'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
   t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), ms);
 }
 
 export function enlaceWhatsApp(numero, texto) {
   const n = String(numero || CONFIG.WHATSAPP).replace(/\D/g, '');
   return `https://wa.me/${n}?text=${encodeURIComponent(texto)}`;
+}
+
+let _ac;
+export function tono(tipo = 'pip') {
+  try {
+    _ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (_ac.state === 'suspended') _ac.resume();
+    const t = _ac.currentTime;
+    const notas = { pip: [[1046, 0, .1]], ok: [[784, 0, .09], [1175, .1, .16]], recordatorio: [[880, 0, .14], [1318, .18, .14], [1760, .36, .26]] }[tipo] || [];
+    for (const [f, d, l] of notas) {
+      const o = _ac.createOscillator(), g = _ac.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.16, t + d + .015); g.gain.exponentialRampToValueAtTime(.001, t + d + l + .15);
+      o.connect(g).connect(_ac.destination); o.start(t + d); o.stop(t + d + l + .2);
+    }
+  } catch {}
 }

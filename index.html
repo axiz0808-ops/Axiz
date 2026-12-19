@@ -4,9 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AXIZ · La marca que se adapta a todo</title>
-<meta name="description" content="AXIZ. Donde el carácter define lo que vistes.">
+<meta name="description" content="AXIZ, la marca que se adapta a todo. Ropa con carácter: pago móvil y divisas, seguimiento de tu pedido y atención por WhatsApp.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AXIZ · La marca que se adapta a todo">
+<meta property="og:description" content="Donde el carácter define lo que vistes. Compra y sigue tu pedido en línea.">
+<meta property="og:url" content="https://axiz.shop/">
+<meta property="og:locale" content="es_VE">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://axiz.shop/">
+<link rel="preconnect" href="https://kyhuaigsvglcvdhjpfbw.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <meta name="theme-color" content="#0a0908">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230a0908'/%3E%3Cpath d='M16 50 32 12l16 38M22 38h20' fill='none' stroke='%23ebe5d8' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Cpath d='M19 46 32 17l13 29M25 37h14' fill='none' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
@@ -24,22 +33,40 @@
 </section>
 
 <header class="top">
-  <a class="marca" href="#" aria-label="AXIZ, inicio">AXIZ</a>
+  <a class="marca-wrap" href="#" aria-label="AXIZ, inicio"><span class="emblema-ico"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M18 47 32 15l14 32M24.2 37.5h15.6"/><path d="M26 47l12-17M38 47 26 30" stroke-width=".8" opacity=".55"/></svg></span><span class="marca">AXIZ</span></a>
   <nav>
     <a href="#estrella-sec" id="nav-estrella" hidden>Más vendido</a>
     <a href="#coleccion">Colección</a>
     <a href="#proximamente-sec" id="nav-prox" hidden>Próximamente</a>
     <a href="#como-comprar">Cómo comprar</a>
+    <button type="button" class="nav-btn" data-action="abrir-seg">Seguimiento</button>
+    <button id="btn-musica" type="button" data-action="musica" aria-label="Música ambiental" hidden><span class="ico" data-icon="sonido"></span></button>
     <button id="btn-carrito" type="button" data-action="abrir-carrito" aria-label="Abrir carrito">
       <span class="ico" data-icon="bolsa"></span><span id="cuenta"></span>
     </button>
   </nav>
 </header>
 
+<div id="temporada" class="temporada" hidden aria-live="polite">
+  <span class="t-linea"></span><span class="t-emb"></span><span id="t-msg"></span><span class="t-emb"></span><span class="t-linea"></span>
+</div>
+
 <main>
+  <section id="hero" hidden>
+    <p class="hero-k">AXIZ · La marca que se adapta a todo</p>
+    <h2>Donde el carácter define lo que vistes.</h2>
+    <a class="btn solido" href="#coleccion" style="max-width:280px;margin:2rem auto 0">Ver la colección</a>
+  </section>
   <section id="estrella-sec" hidden><div id="estrella"></div></section>
 
   <div class="ticker" aria-hidden="true"><div class="ticker-in"><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span></div></div>
+
+  <ul class="beneficios">
+    <li><b>01</b><span>Pago móvil y divisas</span></li>
+    <li><b>02</b><span>Seguimiento de tu pedido</span></li>
+    <li><b>03</b><span>Atención directa por WhatsApp</span></li>
+    <li><b>04</b><span>Piezas de carácter, hechas para durar</span></li>
+  </ul>
 
   <section id="coleccion">
     <div class="sec-head">
@@ -61,15 +88,31 @@
     <ol class="pasos">
       <li><b>01</b><h3>Elige tu pieza</h3><p>Selecciona la talla y agrégala al carrito.</p></li>
       <li><b>02</b><h3>Realiza el pago</h3><p>Copia los datos de pago, transfiere y guarda tu referencia.</p></li>
-      <li><b>03</b><h3>Confirma por WhatsApp</h3><p>Escribe tu referencia y tus datos: se abre el chat con tu pago ya informado.</p></li>
+      <li><b>03</b><h3>Confirma por WhatsApp</h3><p>Escribe tu referencia y tus datos: se abre el chat con tu pago ya informado y recibes un código para seguir tu pedido.</p></li>
     </ol>
+  </section>
+  <section id="cta-final">
+    <p class="hero-k">Tu próxima pieza te espera</p>
+    <h2>Vístete con carácter.</h2>
+    <a class="btn solido" href="#coleccion" style="max-width:280px;margin:2rem auto 0">Ver la colección</a>
   </section>
 </main>
 
 <footer>
-  <span>AXIZ · La marca que se adapta a todo</span>
+  <span class="pie-marca"><span class="emblema-ico"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M18 47 32 15l14 32M24.2 37.5h15.6"/><path d="M26 47l12-17M38 47 26 30" stroke-width=".8" opacity=".55"/></svg></span>AXIZ · La marca que se adapta a todo</span>
   <a href="https://wa.me/584120106247" target="_blank" rel="noopener">WhatsApp +58 412-0106247</a>
 </footer>
+
+<div id="pendiente" class="pendiente" hidden role="status">
+  <span class="pend-punto"></span>
+  <div class="pend-txt"><b>Tienes una compra pendiente</b><small id="pend-det"></small></div>
+  <button type="button" class="btn solido chico" data-action="abrir-carrito">Finalizar</button>
+</div>
+
+<a id="soporte" class="soporte" href="https://wa.me/584120106247?text=Hola%2C%20necesito%20ayuda%20con%20AXIZ." target="_blank" rel="noopener" aria-label="Soporte técnico por WhatsApp">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 14v-2.5a7.5 7.5 0 0 1 15 0V14"/><rect x="3" y="13" width="3.6" height="5.6" rx="1.2"/><rect x="17.4" y="13" width="3.6" height="5.6" rx="1.2"/><path d="M19.2 18.6c0 1.6-1.6 2.4-4 2.4h-1.4"/></svg>
+  <span>Soporte</span>
+</a>
 
 <div id="velo" data-action="cerrar"></div>
 
@@ -77,6 +120,12 @@
   <div class="panel-head"><h3 class="serif">Ficha</h3>
     <button type="button" data-action="cerrar" aria-label="Cerrar"><span class="ico" data-icon="cerrar"></span></button></div>
   <div class="panel-cuerpo" id="ficha-cuerpo"></div>
+</aside>
+
+<aside id="seguimiento" class="panel" aria-label="Seguimiento de pedido" aria-hidden="true">
+  <div class="panel-head"><h3 class="serif">Seguimiento</h3>
+    <button type="button" data-action="cerrar" aria-label="Cerrar"><span class="ico" data-icon="cerrar"></span></button></div>
+  <div class="panel-cuerpo" id="seg-cuerpo"></div>
 </aside>
 
 <aside id="carrito" class="panel" aria-label="Carrito de compras" aria-hidden="true">

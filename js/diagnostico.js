@@ -57,6 +57,19 @@ async function correr() {
     }
   }
 
+  // Funciones públicas nuevas (seguimiento, códigos, visitas)
+  const cols = ['sonidos_activos', 'soporte_whatsapp', 'temporada', 'musica_url'];
+  const faltan = cols.filter(k => c.data && !(k in c.data));
+  fila('Columnas de configuración al día', faltan.length ? 'fail' : 'ok', faltan.length ? `Faltan: ${faltan.join(', ')}. Ejecuta supabase/002 y 003.` : 'Audio, temporadas y soporte disponibles.');
+  const sg = await db.rpc('seguimiento', { p_codigo: 'AX-00000000' });
+  fila('Seguimiento de pedidos (función pública)', sg.error ? 'fail' : 'ok', sg.error?.message || 'Responde correctamente (código de prueba no existe, es lo esperado).');
+  const vc = await db.rpc('validar_codigo', { p_codigo: 'PRUEBA-INEXISTENTE' });
+  fila('Códigos promocionales (función pública)', vc.error ? 'fail' : 'ok', vc.error?.message || 'Responde correctamente.');
+  if (!session) {
+    const vi = await db.from('visitas').insert({ visitante: 'diagnostico', tipo: 'visita', origen: 'diagnostico', dispositivo: 'pc' });
+    fila('Contador de visitas', vi.error ? 'fail' : 'ok', vi.error?.message || 'Se registró una visita de prueba.');
+  }
+
   const link = enlaceWhatsApp(c.data?.whatsapp, 'Prueba de AXIZ: enlace de WhatsApp funcionando.');
   const numero = (c.data?.whatsapp || CONFIG.WHATSAPP).replace(/\D/g, '');
   lista.insertAdjacentHTML('beforeend', `<li><span class="est ${numero.length >= 10 ? 'ok' : 'fail'}">${numero.length >= 10 ? 'Correcto' : 'Fallo'}</span><div>Enlace de WhatsApp<small>Número +${esc(numero)} · <a href="${esc(link)}" target="_blank" rel="noopener" style="text-decoration:underline">Abrir enlace de prueba</a></small></div></li>`);
