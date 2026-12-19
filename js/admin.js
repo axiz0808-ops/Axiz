@@ -42,7 +42,7 @@ async function iniciarPanel() {
       <a href="index.html" target="_blank" rel="noopener" style="font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:var(--hueso-dim)">Ver tienda</a>
       <button class="btn borde chico" id="salir" type="button">Salir</button></div></div>
     <div class="tabs" id="tabs">
-      ${[['productos', 'Productos'], ['apariencia', 'Apariencia'], ['pagos', 'Pagos y WhatsApp'], ['pedidos', 'Pedidos']]
+      ${[['productos', 'Productos'], ['apariencia', 'Apariencia'], ['diseno', 'Diseño y bienvenida'], ['pagos', 'Pagos y WhatsApp'], ['pedidos', 'Pedidos']]
         .map(([k, t]) => `<button type="button" data-t="${k}">${t}</button>`).join('')}</div>
     <div class="adm-main" id="vista"></div><div id="modal-sitio"></div>`;
   $('#salir').onclick = async () => { await db.auth.signOut(); location.reload(); };
@@ -63,7 +63,7 @@ async function recargar() {
 
 function render() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === A.tab));
-  ({ productos: vProductos, apariencia: vApariencia, pagos: vPagos, pedidos: vPedidos })[A.tab]();
+  ({ productos: vProductos, apariencia: vApariencia, diseno: vDiseno, pagos: vPagos, pedidos: vPedidos })[A.tab]();
 }
 
 /* ===================== Productos ===================== */
@@ -229,6 +229,57 @@ function vApariencia() {
     const { error } = await db.from('configuracion_tienda').update({ [e.target.name]: e.target.value }).eq('id', 1);
     if (error) return aviso('Error: ' + error.message);
     A.cfg[e.target.name] = e.target.value; aviso('Apariencia guardada.'); vApariencia();
+  };
+}
+
+
+/* ===================== Diseño y bienvenida ===================== */
+const TEMA_BASE = { fondo: '#0a0908', fondo2: '#141210', texto: '#ebe5d8', acento: '#c2b59b' };
+function vDiseno() {
+  const c = A.cfg || {}, t = { ...TEMA_BASE, ...(c.tema || {}) };
+  const col = (k, n) => `<label class="c">${n}<input type="color" id="t-${k}" value="${esc(t[k])}" style="height:48px;padding:.2rem"></label>`;
+  $('#vista').innerHTML = `<h2 class="serif">Diseño y bienvenida</h2>
+    <p class="ayuda">Cambia los textos de la pantalla de entrada, su foto de fondo y los colores de toda la tienda. Se guarda al pulsar el botón y se ve en la tienda al instante.</p>
+    <form id="f-diseno" style="max-width:640px">
+      <div class="tallas-t" style="margin-top:0">Pantalla de bienvenida</div>
+      <label class="c">Mensaje principal<input id="d-titulo" maxlength="80" value="${esc(c.bienvenida_titulo)}"></label>
+      <label class="c">Frase secundaria (opcional)<input id="d-sub" maxlength="120" value="${esc(c.bienvenida_subtitulo)}"></label>
+      <label class="c">Texto del botón<input id="d-boton" maxlength="30" value="${esc(c.bienvenida_boton)}"></label>
+      <label class="c">Foto de fondo (opcional)<div style="display:flex;gap:1rem;align-items:center;margin-top:.5rem">
+        ${c.bienvenida_fondo_url ? `<img src="${esc(c.bienvenida_fondo_url)}" alt="" style="width:90px;height:60px;object-fit:cover">` : '<span style="color:var(--hueso-dim);text-transform:none;letter-spacing:0">Sin foto</span>'}
+        <input type="file" id="d-foto" accept="image/jpeg,image/png,image/webp" style="margin:0">
+        ${c.bienvenida_fondo_url ? '<button type="button" class="btn borde chico" id="d-quitar">Quitar</button>' : ''}</div></label>
+      <div class="tallas-t">Colores de la tienda</div>
+      <div class="form-g">${col('fondo', 'Fondo principal')}${col('fondo2', 'Fondo secundario')}${col('texto', 'Texto')}${col('acento', 'Acento')}</div>
+      <button type="button" class="btn borde chico" id="d-reset" style="margin-bottom:1.4rem">Restaurar colores originales</button>
+      <div class="err" id="d-err"></div>
+      <button class="btn solido" type="submit" style="width:100%">Guardar diseño</button></form>`;
+  $('#d-reset').onclick = () => Object.entries(TEMA_BASE).forEach(([k, v]) => { $('#t-' + k).value = v; });
+  const rutaDe = u => (u.split('/object/public/' + CONFIG.BUCKET + '/')[1] || '');
+  $('#d-quitar')?.addEventListener('click', async () => {
+    const r = rutaDe(c.bienvenida_fondo_url); if (r) await db.storage.from(CONFIG.BUCKET).remove([r]);
+    const { error } = await db.from('configuracion_tienda').update({ bienvenida_fondo_url: '' }).eq('id', 1);
+    fin(error, 'Foto de fondo quitada.');
+  });
+  $('#f-diseno').onsubmit = async e => {
+    e.preventDefault(); $('#d-err').textContent = '';
+    try {
+      const cambios = { bienvenida_titulo: $('#d-titulo').value.trim() || 'Bienvenido, querido cliente.',
+        bienvenida_subtitulo: $('#d-sub').value.trim(), bienvenida_boton: $('#d-boton').value.trim() || 'Ver colección',
+        tema: Object.fromEntries(Object.keys(TEMA_BASE).map(k => [k, $('#t-' + k).value])) };
+      const f = $('#d-foto').files[0];
+      if (f) {
+        const z = await comprimir(f), ext = z?.ext || (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const ruta = `_tema/bienvenida-${crypto.randomUUID()}.${ext}`;
+        const up = await db.storage.from(CONFIG.BUCKET).upload(ruta, z?.blob || f, { cacheControl: '31536000', contentType: z?.type || f.type });
+        if (up.error) throw up.error;
+        const viejo = rutaDe(c.bienvenida_fondo_url); if (viejo) await db.storage.from(CONFIG.BUCKET).remove([viejo]);
+        cambios.bienvenida_fondo_url = db.storage.from(CONFIG.BUCKET).getPublicUrl(ruta).data.publicUrl;
+      }
+      const { error } = await db.from('configuracion_tienda').update(cambios).eq('id', 1);
+      if (error) throw error;
+      aviso('Diseño guardado.'); await recargar();
+    } catch (x) { $('#d-err').textContent = 'No se pudo guardar: ' + (x.message || x); }
   };
 }
 

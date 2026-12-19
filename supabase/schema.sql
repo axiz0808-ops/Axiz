@@ -63,6 +63,12 @@ create table if not exists public.configuracion_tienda (
   producto_estrella_id uuid references public.productos(id) on delete set null,
   whatsapp            text not null default '584120106247',
   datos_pago          jsonb not null default '[]'::jsonb check (jsonb_typeof(datos_pago) = 'array'),
+  bienvenida_titulo   text not null default 'Bienvenido, querido cliente.',
+  bienvenida_subtitulo text not null default '',
+  bienvenida_boton    text not null default 'Ver colección',
+  bienvenida_fondo_url text not null default '',
+  -- Colores editables: {"fondo":"#0a0908","fondo2":"#141210","texto":"#ebe5d8","acento":"#c2b59b"}
+  tema                jsonb not null default '{}'::jsonb check (jsonb_typeof(tema) = 'object'),
   actualizado_en      timestamptz not null default now()
 );
 

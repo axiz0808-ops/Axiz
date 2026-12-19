@@ -6,7 +6,8 @@ const CLAVE_CARRITO = 'axiz_carrito_v1';
 
 const S = {
   cfg: { vista: 'cuadricula', tarjeta_tamano: 'mediana', tarjeta_formato: 'vertical',
-         producto_estrella_id: null, whatsapp: CONFIG.WHATSAPP, datos_pago: [] },
+         producto_estrella_id: null, whatsapp: CONFIG.WHATSAPP, datos_pago: [], tema: {},
+         bienvenida_titulo: 'Bienvenido, querido cliente.', bienvenida_subtitulo: '', bienvenida_boton: 'Ver colección', bienvenida_fondo_url: '' },
   prods: [],
   cart: leerCarrito(),
   sel: {},          // talla elegida por producto
@@ -29,6 +30,7 @@ async function cargar() {
       .order('orden', { ascending: true }).order('creado_en', { ascending: false })
   ]);
   if (c.data) S.cfg = { ...S.cfg, ...c.data };
+  aplicarTema();
   if (p.error) {
     $('#catalogo').innerHTML = '<p class="vacio">No pudimos cargar la colección. Intenta de nuevo en un momento.</p>';
     console.error(p.error); return;
@@ -37,7 +39,21 @@ async function cargar() {
     ...x, imgs: (x.producto_imagenes || []).sort((a, b) => a.orden - b.orden)
   }));
   limpiarCarrito();
+  aplicarTema();
   pintarTodo();
+}
+
+function aplicarTema() {
+  const t = S.cfg.tema || {}, st = document.documentElement.style;
+  const mapa = { fondo: '--negro', fondo2: '--carbon', texto: '--hueso', acento: '--metal-claro' };
+  for (const [k, v] of Object.entries(mapa)) /^#[0-9a-f]{6}$/i.test(t[k] || '') ? st.setProperty(v, t[k]) : st.removeProperty(v);
+  const b = $('#bienvenida'); if (!b) return;
+  $('#b-titulo').textContent = S.cfg.bienvenida_titulo;
+  const sub = $('#b-sub'); sub.textContent = S.cfg.bienvenida_subtitulo; sub.hidden = !S.cfg.bienvenida_subtitulo;
+  $('#b-boton').textContent = S.cfg.bienvenida_boton;
+  const f = S.cfg.bienvenida_fondo_url;
+  b.style.backgroundImage = f ? `url("${f.replace(/"/g, '%22')}")` : '';
+  b.classList.toggle('con-foto', !!f);
 }
 
 function limpiarCarrito() {
