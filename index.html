@@ -26,8 +26,10 @@
 <header class="top">
   <a class="marca" href="#" aria-label="AXIZ, inicio">AXIZ</a>
   <nav>
-    <a href="#estrella-sec" id="nav-estrella" hidden>Pieza principal</a>
+    <a href="#estrella-sec" id="nav-estrella" hidden>Más vendido</a>
     <a href="#coleccion">Colección</a>
+    <a href="#proximamente-sec" id="nav-prox" hidden>Próximamente</a>
+    <a href="#como-comprar">Cómo comprar</a>
     <button id="btn-carrito" type="button" data-action="abrir-carrito" aria-label="Abrir carrito">
       <span class="ico" data-icon="bolsa"></span><span id="cuenta"></span>
     </button>
@@ -36,6 +38,8 @@
 
 <main>
   <section id="estrella-sec" hidden><div id="estrella"></div></section>
+
+  <div class="ticker" aria-hidden="true"><div class="ticker-in"><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span></div></div>
 
   <section id="coleccion">
     <div class="sec-head">
@@ -48,11 +52,23 @@
     </div>
     <div id="catalogo"><p class="vacio">Cargando la colección.</p></div>
   </section>
+  <section id="proximamente-sec" hidden>
+    <div class="sec-head"><h2>Próximamente</h2><span class="sub" id="sub-prox"></span></div>
+    <div id="proximamente" class="vista-cuadricula t-mediana f-vertical"></div>
+  </section>
+  <section id="como-comprar">
+    <div class="sec-head"><h2>Cómo comprar</h2><span class="sub">Simple y directo</span></div>
+    <ol class="pasos">
+      <li><b>01</b><h3>Elige tu pieza</h3><p>Selecciona la talla y agrégala al carrito.</p></li>
+      <li><b>02</b><h3>Realiza el pago</h3><p>Copia los datos de pago, transfiere y guarda tu referencia.</p></li>
+      <li><b>03</b><h3>Confirma por WhatsApp</h3><p>Escribe tu referencia y tus datos: se abre el chat con tu pago ya informado.</p></li>
+    </ol>
+  </section>
 </main>
 
 <footer>
   <span>AXIZ · La marca que se adapta a todo</span>
-  <span>Pedidos por WhatsApp</span>
+  <a href="https://wa.me/584120106247" target="_blank" rel="noopener">WhatsApp +58 412-0106247</a>
 </footer>
 
 <div id="velo" data-action="cerrar"></div>

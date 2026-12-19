@@ -36,6 +36,7 @@ create table if not exists public.productos (
   tallas          jsonb not null default '{}'::jsonb
                   check (jsonb_typeof(tallas) = 'object'),
   activo          boolean not null default true,
+  proximamente    boolean not null default false,  -- visible pero no comprable
   orden           integer not null default 0,
   creado_en       timestamptz not null default now(),
   actualizado_en  timestamptz not null default now()
@@ -67,7 +68,8 @@ create table if not exists public.configuracion_tienda (
   bienvenida_subtitulo text not null default '',
   bienvenida_boton    text not null default 'Ver colección',
   bienvenida_fondo_url text not null default '',
-  -- Colores editables: {"fondo":"#0a0908","fondo2":"#141210","texto":"#ebe5d8","acento":"#c2b59b"}
+  fondo_tienda_url    text not null default '',
+  -- Colores editables: fondo, bfondo, fondo2, productos, texto, titulos, acento (hex #rrggbb)
   tema                jsonb not null default '{}'::jsonb check (jsonb_typeof(tema) = 'object'),
   actualizado_en      timestamptz not null default now()
 );

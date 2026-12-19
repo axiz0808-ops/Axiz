@@ -14,6 +14,7 @@ export const precioFinal = p => enOferta(p) ? Number(p.precio_oferta) : Number(p
 export const stockTotal = p => Object.values(p.tallas || {}).reduce((a, b) => a + Number(b || 0), 0);
 
 export function estadoStock(p) {
+  if (p.proximamente) return { clave: 'proximo', texto: 'Próximamente' };
   const t = stockTotal(p);
   if (t <= 0) return { clave: 'agotado', texto: 'Agotado' };
   if (t <= 5) return { clave: 'ultimas', texto: 'Últimas unidades' };

@@ -7,14 +7,18 @@ const CLAVE_CARRITO = 'axiz_carrito_v1';
 const S = {
   cfg: { vista: 'cuadricula', tarjeta_tamano: 'mediana', tarjeta_formato: 'vertical',
          producto_estrella_id: null, whatsapp: CONFIG.WHATSAPP, datos_pago: [], tema: {},
-         bienvenida_titulo: 'Bienvenido, querido cliente.', bienvenida_subtitulo: '', bienvenida_boton: 'Ver colección', bienvenida_fondo_url: '' },
+         bienvenida_titulo: 'Bienvenido, querido cliente.', bienvenida_subtitulo: '', bienvenida_boton: 'Ver colección', bienvenida_fondo_url: '', fondo_tienda_url: '' },
   prods: [],
   cart: leerCarrito(),
   sel: {},          // talla elegida por producto
   gi: {},           // indice de galeria por "ambito:id"
   fichaId: null,
-  metodo: 0
+  metodo: 0,
+  form: { nombre: '', tel: '', ref: '', banco: '', monto: '', entrega: '' }
 };
+const venta = () => S.prods.filter(p => !p.proximamente)
+  .sort((a, b) => (b.id === S.cfg.producto_estrella_id) - (a.id === S.cfg.producto_estrella_id));
+const proximos = () => S.prods.filter(p => p.proximamente);
 
 function leerCarrito() { try { return JSON.parse(localStorage.getItem(CLAVE_CARRITO)) || []; } catch { return []; } }
 function guardarCarrito() { try { localStorage.setItem(CLAVE_CARRITO, JSON.stringify(S.cart)); } catch {} }
@@ -45,8 +49,13 @@ async function cargar() {
 
 function aplicarTema() {
   const t = S.cfg.tema || {}, st = document.documentElement.style;
-  const mapa = { fondo: '--negro', fondo2: '--carbon', texto: '--hueso', acento: '--metal-claro' };
-  for (const [k, v] of Object.entries(mapa)) /^#[0-9a-f]{6}$/i.test(t[k] || '') ? st.setProperty(v, t[k]) : st.removeProperty(v);
+  const mapa = { fondo: ['--negro'], bfondo: ['--b-fondo'], fondo2: ['--carbon'], productos: ['--tierra'],
+                 texto: ['--hueso'], titulos: ['--titulo'], acento: ['--metal', '--metal-claro'] };
+  for (const [k, vars] of Object.entries(mapa))
+    for (const v of vars) /^#[0-9a-f]{6}$/i.test(t[k] || '') ? st.setProperty(v, t[k]) : st.removeProperty(v);
+  const ff = S.cfg.fondo_tienda_url;
+  if (ff) st.setProperty('--fondo-img', `url("${ff.replace(/"/g, '%22')}")`); else st.removeProperty('--fondo-img');
+  document.body.classList.toggle('con-fondo', !!ff);
   const b = $('#bienvenida'); if (!b) return;
   $('#b-titulo').textContent = S.cfg.bienvenida_titulo;
   const sub = $('#b-sub'); sub.textContent = S.cfg.bienvenida_subtitulo; sub.hidden = !S.cfg.bienvenida_subtitulo;
@@ -58,7 +67,7 @@ function aplicarTema() {
 
 function limpiarCarrito() {
   S.cart = S.cart.filter(it => {
-    const p = prod(it.id); if (!p) return false;
+    const p = prod(it.id); if (!p || p.proximamente) return false;
     const disp = Number(p.tallas?.[it.talla] || 0);
     if (disp <= 0) return false;
     it.qty = Math.min(it.qty, disp); return it.qty > 0;
@@ -67,8 +76,18 @@ function limpiarCarrito() {
 }
 
 function pintarTodo() {
-  pintarEstrella(); pintarCatalogo(); pintarCarrito();
+  pintarEstrella(); pintarCatalogo(); pintarProximamente(); pintarCarrito();
   if (S.fichaId) pintarFicha();
+  revelar();
+}
+
+let io;
+function revelar() {
+  document.querySelectorAll('.sec-head,.ticker,.pasos li,#estrella,footer').forEach(e => e.setAttribute('data-rev', ''));
+  const els = document.querySelectorAll('[data-rev]:not(.vis)');
+  if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('vis')); return; }
+  io ||= new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); io.unobserve(e.target); } }), { threshold: .1 });
+  els.forEach(e => io.observe(e));
 }
 
 /* ------------------------------------------------------------------ */
@@ -89,12 +108,14 @@ function galeria(p, ambito) {
 
 function bloquePrecio(p) {
   const e = estadoStock(p);
+  if (p.proximamente) return `<span class="estado proximo" style="margin-top:1.2rem">Próximamente</span>`;
   return `<div class="precio"><span class="actual">${money(precioFinal(p))}</span>
     ${enOferta(p) ? `<span class="antes">${money(p.precio)}</span><span class="etq">${esc(p.etiqueta_oferta || 'Oferta')}</span>` : ''}</div>
     <span class="estado ${e.clave}">${e.texto}</span>`;
 }
 
 function panelCompra(p, conComprar) {
+  if (p.proximamente) return `<p class="soon-nota">Esta pieza aún no está a la venta. Muy pronto.</p>`;
   const t = Object.entries(p.tallas || {});
   const sel = S.sel[p.id];
   const agot = stockTotal(p) <= 0;
@@ -122,9 +143,9 @@ function pintarEstrella() {
   $('#estrella-sec').hidden = !p; $('#nav-estrella').hidden = !p;
   if (!p) { $('#estrella').innerHTML = ''; return; }
   $('#estrella').innerHTML = `<div class="est-grid">
-    <div>${galeria(p, 'est')}</div>
+    <div class="est-media">${galeria(p, 'est')}</div>
     <div class="est-info">
-      <p class="est-etq">Producto estrella</p>
+      <p class="est-etq">Producto estrella · Lo más vendido</p>
       <h2>${esc(p.nombre)}</h2>
       <p class="historia">${esc(p.descripcion)}</p>
       ${bloquePrecio(p)}
@@ -133,27 +154,40 @@ function pintarEstrella() {
     </div></div>`;
 }
 
+function tarjeta(p, i) {
+  const e = estadoStock(p), a = p.imgs[0], b = p.imgs[1];
+  const est = p.id === S.cfg.producto_estrella_id;
+  const insignia = est ? '<span class="badge">Más vendido</span>'
+    : p.proximamente ? '<span class="badge soon">Próximamente</span>'
+    : enOferta(p) ? `<span class="badge">${esc(p.etiqueta_oferta || 'Oferta')}</span>` : '';
+  return `<button type="button" class="card${est ? ' es-estrella' : ''}" data-rev style="--i:${i % 6}" data-action="abrir" data-id="${p.id}">
+    <div class="foto">
+      ${a ? `<img src="${esc(a.url)}" alt="${esc(p.nombre)}" loading="lazy">` : ''}
+      ${b ? `<img class="seg" src="${esc(b.url)}" alt="" loading="lazy">` : ''}
+      <span class="num">N.º ${String(i + 1).padStart(2, '0')}</span>${insignia}
+      ${e.clave === 'agotado' ? '<span class="agot">Agotado</span>' : ''}
+    </div>
+    <h3>${esc(p.nombre)}</h3>
+    ${p.proximamente ? '' : `<div class="p"><span>${money(precioFinal(p))}</span>${enOferta(p) ? `<s>${money(p.precio)}</s>` : ''}</div>`}
+    <div class="e">${e.texto}</div></button>`;
+}
+
 function pintarCatalogo() {
   const { vista, tarjeta_tamano: tam, tarjeta_formato: fmt } = S.cfg;
-  const cont = $('#catalogo');
-  $('#carr-nav').hidden = vista !== 'carrusel' || !S.prods.length;
-  $('#sub-cat').textContent = S.prods.length ? `${S.prods.length} ${S.prods.length === 1 ? 'pieza' : 'piezas'}` : '';
-  if (!S.prods.length) { cont.className = ''; cont.innerHTML = '<p class="vacio">Pronto, nuevas piezas.</p>'; return; }
+  const cont = $('#catalogo'), lista = venta();
+  $('#carr-nav').hidden = vista !== 'carrusel' || !lista.length;
+  $('#sub-cat').textContent = lista.length ? `${lista.length} ${lista.length === 1 ? 'pieza' : 'piezas'}` : '';
+  if (!lista.length) { cont.className = ''; cont.innerHTML = '<p class="vacio">Pronto, nuevas piezas.</p>'; return; }
   cont.className = `vista-${vista} t-${tam} f-${fmt}`;
-  cont.innerHTML = S.prods.map((p, i) => {
-    const e = estadoStock(p), a = p.imgs[0], b = p.imgs[1];
-    return `<button type="button" class="card" data-action="abrir" data-id="${p.id}">
-      <div class="foto">
-        ${a ? `<img src="${esc(a.url)}" alt="${esc(p.nombre)}" loading="lazy">` : ''}
-        ${b ? `<img class="seg" src="${esc(b.url)}" alt="" loading="lazy">` : ''}
-        <span class="num">N.º ${String(i + 1).padStart(2, '0')}</span>
-        ${enOferta(p) ? `<span class="badge">${esc(p.etiqueta_oferta || 'Oferta')}</span>` : ''}
-        ${e.clave === 'agotado' ? '<span class="agot">Agotado</span>' : ''}
-      </div>
-      <h3>${esc(p.nombre)}</h3>
-      <div class="p"><span>${money(precioFinal(p))}</span>${enOferta(p) ? `<s>${money(p.precio)}</s>` : ''}</div>
-      <div class="e">${e.texto}</div></button>`;
-  }).join('');
+  cont.innerHTML = lista.map(tarjeta).join('');
+}
+
+function pintarProximamente() {
+  const lista = proximos(), { tarjeta_tamano: tam, tarjeta_formato: fmt } = S.cfg;
+  $('#proximamente-sec').hidden = !lista.length; $('#nav-prox').hidden = !lista.length;
+  $('#sub-prox').textContent = lista.length ? `${lista.length} ${lista.length === 1 ? 'pieza' : 'piezas'}` : '';
+  const c = $('#proximamente'); c.className = `vista-cuadricula t-${tam} f-${fmt}`;
+  c.innerHTML = lista.map(tarjeta).join('');
 }
 
 function pintarFicha() {
@@ -177,12 +211,14 @@ function textoMetodo(m) {
 }
 
 function pintarCarrito() {
-  const n = cuentaCarrito();
-  $('#cuenta').textContent = n ? n : '';
+  const n = cuentaCarrito(), c = $('#cuenta'), antes = c.textContent;
+  c.textContent = n ? n : '';
+  if (n && String(n) !== antes) { c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); }
   const el = $('#carrito-cuerpo');
   if (!S.cart.length) { el.innerHTML = '<p class="vacio">Tu carrito está vacío.</p>'; return; }
-  const metodos = S.cfg.datos_pago || [];
+  const metodos = S.cfg.datos_pago || [], f = S.form;
   if (S.metodo >= metodos.length) S.metodo = 0;
+  const campo = (k, t, attrs = '') => `<label class="fp">${t}<input data-campo="${k}" value="${esc(f[k])}" ${attrs}></label>`;
   el.innerHTML = S.cart.map(it => {
     const p = prod(it.id), k = it.id + '|' + it.talla;
     return `<div class="linea">
@@ -192,44 +228,69 @@ function pintarCarrito() {
         <span>${it.qty}</span><button type="button" data-action="mas" data-k="${esc(k)}" aria-label="Agregar una unidad">+</button></div></div>
       <div class="pr">${money(precioFinal(p) * it.qty)}<button type="button" class="q" data-action="quitar" data-k="${esc(k)}">Quitar</button></div></div>`;
   }).join('') + `
-    <div class="total"><span>Total</span><strong>${money(totalCarrito())}</strong></div>
-    ${metodos.length ? `<div class="pago-t">Datos de pago</div>` + metodos.map((m, i) => `
+    <div class="total"><span>Total a pagar</span><strong>${money(totalCarrito())}</strong></div>
+    ${metodos.length ? `<div class="pago-t">1. Realiza el pago</div>` + metodos.map((m, i) => `
       <label class="metodo ${i === S.metodo ? 'on' : ''}">
         <input type="radio" name="metodo" value="${i}" ${i === S.metodo ? 'checked' : ''} data-action="metodo">
         <header><h4>${esc(m.metodo)}</h4>
           <button type="button" class="copiar" data-action="copiar" data-i="${i}"><span class="ico">${icons.copiar}</span>Copiar datos</button></header>
         <dl>${(m.lineas || []).map(l => `<dt>${esc(l.label)}</dt><dd>${esc(l.valor)}</dd>`).join('')}</dl>
       </label>`).join('') : ''}
-    <p class="nota-pago">Realiza el pago con los datos indicados. Al confirmar se abrirá el WhatsApp de AXIZ con tu pedido ya escrito; solo adjunta allí el capture de tu comprobante.</p>
+    <div class="pago-t">2. Registra tu pago</div>
+    <div class="form-pago">
+      ${campo('ref', 'Número de referencia *', 'inputmode="numeric" autocomplete="off" maxlength="40"')}
+      ${campo('monto', 'Monto pagado', `placeholder="${money(totalCarrito())}" maxlength="30"`)}
+      ${campo('banco', 'Banco desde el que pagaste', 'maxlength="40"')}
+      ${campo('nombre', 'Tu nombre completo *', 'autocomplete="name" maxlength="80"')}
+      ${campo('tel', 'Tu teléfono *', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="25"')}
+      ${campo('entrega', 'Dirección o forma de entrega', 'maxlength="160"')}
+    </div>
+    <p class="nota-pago">Al pulsar el botón se abre el WhatsApp de AXIZ con el mensaje de tu pago ya escrito. Solo adjunta allí el capture de tu comprobante.</p>
     <div class="pie-carrito"><button class="btn solido" style="width:100%" type="button" data-action="confirmar">
-      Confirmar y enviar comprobante <span class="ico">${icons.enlace}</span></button>
+      Ya pagué: enviar por WhatsApp <span class="ico">${icons.enlace}</span></button>
       <p style="text-align:center;margin:.9rem 0 1.4rem"><button type="button" class="q" data-action="vaciar" style="font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--hueso-dim);text-decoration:underline;text-underline-offset:4px">Vaciar carrito</button></p></div>`;
 }
 
 function mensajeWhatsApp() {
-  const metodos = S.cfg.datos_pago || [];
+  const f = S.form, m = (S.cfg.datos_pago || [])[S.metodo];
   const lineas = S.cart.map((it, i) => {
     const p = prod(it.id);
     return `${i + 1}. ${p.nombre} | Talla ${it.talla} | Cant. ${it.qty} | ${money(precioFinal(p) * it.qty)}`;
   });
-  return ['Hola AXIZ, quiero confirmar mi pedido:', '', ...lineas, '',
-    `TOTAL: ${money(totalCarrito())}`,
-    metodos[S.metodo] ? `Método de pago: ${metodos[S.metodo].metodo}` : '', '',
-    'A continuación adjunto el capture de mi comprobante de pago. Quedo atento a la confirmación.'
-  ].filter((x, i, a) => !(x === '' && a[i - 1] === '')).join('\n');
+  return ['Hola AXIZ, ya efectué el pago de mi pedido.', '',
+    'PEDIDO', ...lineas, '',
+    `Total del pedido: ${money(totalCarrito())}`,
+    `Monto pagado: ${f.monto.trim() || money(totalCarrito())}`,
+    m ? `Método de pago: ${m.metodo}` : null,
+    `Referencia: ${f.ref.trim()}`,
+    f.banco.trim() ? `Banco de origen: ${f.banco.trim()}` : null, '',
+    'MIS DATOS',
+    `Nombre: ${f.nombre.trim()}`,
+    `Teléfono: ${f.tel.trim()}`,
+    f.entrega.trim() ? `Entrega: ${f.entrega.trim()}` : null, '',
+    'Adjunto el capture de mi comprobante de pago. Quedo atento a la confirmación.'
+  ].filter(x => x !== null).join('\n');
 }
 
 async function confirmarPedido() {
   limpiarCarrito();
   if (!S.cart.length) { aviso('Tu carrito está vacío.'); pintarCarrito(); return; }
+  for (const [k, t] of [['ref', 'la referencia del pago'], ['nombre', 'tu nombre'], ['tel', 'tu teléfono']]) {
+    if (!S.form[k].trim()) {
+      aviso(`Escribe ${t}.`);
+      const i = document.querySelector(`[data-campo="${k}"]`); i?.classList.add('mal'); i?.focus(); return;
+    }
+  }
   const url = enlaceWhatsApp(S.cfg.whatsapp, mensajeWhatsApp());
   const items = S.cart.map(it => ({ producto_id: it.id, nombre: prod(it.id).nombre, talla: it.talla, cantidad: it.qty, precio: precioFinal(prod(it.id)) }));
-  try { await Promise.race([db.from('pedidos_log').insert({ items, total: totalCarrito() }), new Promise(r => setTimeout(r, 900))]); } catch {}
+  const nota = `Ref ${S.form.ref.trim()} | ${S.form.nombre.trim()} | ${S.form.tel.trim()}`.slice(0, 300);
+  try { await Promise.race([db.from('pedidos_log').insert({ items, total: totalCarrito(), nota }), new Promise(r => setTimeout(r, 900))]); } catch {}
   window.location.href = url;
 }
 
 function agregar(id) {
   const p = prod(id), t = S.sel[id];
+  if (p.proximamente) { aviso('Esta pieza estará disponible pronto.'); return false; }
   if (!t) { aviso('Selecciona una talla.'); return false; }
   const disp = Number(p.tallas?.[t] || 0);
   const it = S.cart.find(x => x.id === id && x.talla === t);
@@ -290,6 +351,10 @@ document.addEventListener('click', ev => {
 });
 document.addEventListener('change', ev => {
   if (ev.target.dataset?.action === 'metodo') acciones.metodo({}, ev.target);
+});
+document.addEventListener('input', ev => {
+  const c = ev.target.dataset?.campo; if (!c) return;
+  S.form[c] = ev.target.value; ev.target.classList.remove('mal');
 });
 document.addEventListener('keydown', ev => { if (ev.key === 'Escape') cerrar(); });
 

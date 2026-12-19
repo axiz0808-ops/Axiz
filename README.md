@@ -46,6 +46,14 @@ git push -u origin main
 
 Después, en Supabase > Authentication > URL Configuration, agrega tu dominio publicado como *Site URL*.
 
+## Dominio propio (axiz.shop)
+
+El archivo `CNAME` ya contiene `axiz.shop`. Para activarlo:
+
+1. En tu registrador de dominio, crea estos registros DNS: cuatro registros **A** para `@` con los valores `185.199.108.153`, `185.199.109.153`, `185.199.110.153` y `185.199.111.153`, y un registro **CNAME** para `www` hacia `axiz0808-ops.github.io`.
+2. GitHub > Settings > Pages > **Custom domain**: escribe `axiz.shop`, guarda y marca **Enforce HTTPS** cuando aparezca disponible (puede tardar hasta unas horas).
+3. Supabase > Authentication > URL Configuration: **Site URL** = `https://axiz.shop`.
+
 ## 4. Verificación paso a paso
 
 1. **Conexión**: entra a `/admin.html`, inicia sesión, crea un producto con dos fotos y pulsa *Hacer estrella*.

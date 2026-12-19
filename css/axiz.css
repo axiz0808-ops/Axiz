@@ -1,7 +1,7 @@
 :root{
-  --negro:#0a0908; --carbon:#141210; --tierra:#2b241d; --tierra2:#3a3128;
-  --hueso:#ebe5d8; --hueso-dim:#a9a293; --metal:#9c8f78; --metal-claro:#c2b59b;
-  --linea:rgba(235,229,216,.14); --linea-fuerte:rgba(235,229,216,.32);
+  --negro:#000000; --carbon:#0e0e0e; --tierra:#1b1b1b; --tierra2:#2a2a2a;
+  --hueso:#ffffff; --titulo:#ffffff; --b-fondo:var(--negro); --hueso-dim:#a8a8a8; --metal:#808080; --metal-claro:#808080;
+  --linea:rgba(255,255,255,.14); --linea-fuerte:rgba(255,255,255,.34);
   --serif:'Cormorant Garamond','Times New Roman',serif;
   --sans:'Jost','Helvetica Neue',Arial,sans-serif;
   --card-w:300px; --card-ratio:4/5;
@@ -17,13 +17,13 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:1px solid var(--metal-claro);outline-offset:3px}
 [hidden]{display:none!important}
-h1,h2,h3,.serif{font-family:var(--serif);font-weight:600;letter-spacing:.01em;line-height:1.05}
+h1,h2,h3,.serif{color:var(--titulo);font-family:var(--serif);font-weight:600;letter-spacing:.01em;line-height:1.05}
 .ico{display:inline-flex;width:22px;height:22px}
 .ico svg{width:100%;height:100%}
 
 /* ---------- Bienvenida ---------- */
 #bienvenida{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(1.8rem,6vh,3.5rem) 1.5rem 2rem;
-  background:radial-gradient(ellipse at 50% 42%,rgba(255,255,255,.05) 0%,transparent 60%),var(--negro) center/cover no-repeat;
+  background:var(--b-fondo) center/cover no-repeat;
   transition:opacity 1.2s ease,visibility 1.2s}
 #bienvenida.con-foto::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.7));z-index:0}
 #bienvenida>*{position:relative;z-index:1}
@@ -83,7 +83,7 @@ section{padding:clamp(3rem,7vw,6rem) clamp(1rem,4vw,3rem)}
 .precio .etq{font-size:.64rem;letter-spacing:.28em;text-transform:uppercase;border:1px solid var(--metal);color:var(--metal-claro);padding:.25rem .6rem}
 .estado{display:inline-flex;align-items:center;gap:.6rem;font-size:.7rem;letter-spacing:.26em;text-transform:uppercase;color:var(--hueso-dim)}
 .estado::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--metal-claro)}
-.estado.ultimas::before{background:#b98a4a}.estado.agotado::before{background:#6d5b50}
+.estado.ultimas::before{background:#ffffff}.estado.agotado::before{background:#6d5b50}
 .detalle{margin-top:1.8rem;border-top:1px solid var(--linea);padding-top:1.2rem;font-size:.88rem;color:var(--hueso-dim);white-space:pre-line}
 .detalle h4{font-family:var(--sans);font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--metal);margin-bottom:.6rem;font-weight:400}
 .tallas-t{margin:1.8rem 0 .7rem;font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--metal)}
@@ -92,7 +92,7 @@ section{padding:clamp(3rem,7vw,6rem) clamp(1rem,4vw,3rem)}
 .tallas button:hover:not(:disabled){border-color:var(--hueso)}
 .tallas button.on{background:var(--hueso);color:var(--negro);border-color:var(--hueso)}
 .tallas button:disabled{opacity:.3;text-decoration:line-through;cursor:not-allowed}
-.stock-nota{margin-top:.7rem;font-size:.78rem;color:#b98a4a;min-height:1.2em}
+.stock-nota{margin-top:.7rem;font-size:.78rem;color:#ffffff;min-height:1.2em}
 .acciones{display:flex;gap:.7rem;margin-top:1.4rem;flex-wrap:wrap}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;padding:1.05rem 1.8rem;border:1px solid var(--hueso);font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;transition:.3s;flex:1 1 180px}
 .btn.solido{background:var(--hueso);color:var(--negro)}
@@ -153,7 +153,7 @@ section{padding:clamp(3rem,7vw,6rem) clamp(1rem,4vw,3rem)}
 .total strong{font-family:var(--sans);font-size:1.9rem;font-weight:400;letter-spacing:.02em}
 .pago-t{margin:1.2rem 0 .8rem;font-size:.66rem;letter-spacing:.3em;text-transform:uppercase;color:var(--metal)}
 .metodo{border:1px solid var(--linea);padding:1rem 1.1rem;margin-bottom:.7rem;display:block;cursor:pointer}
-.metodo.on{border-color:var(--metal-claro);background:rgba(156,143,120,.06)}
+.metodo.on{border-color:var(--metal-claro);background:rgba(255,255,255,.05)}
 .metodo input{position:absolute;opacity:0;pointer-events:none}
 .metodo header{display:flex;justify-content:space-between;align-items:center;gap:1rem}
 .metodo h4{font-family:var(--serif);font-size:1.3rem;font-weight:600}
@@ -178,3 +178,102 @@ footer{padding:3rem clamp(1rem,4vw,3rem);border-top:1px solid var(--linea);displ
   .card h3{font-size:1.25rem}
 }
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
+
+/* =====================================================================
+   v2: animaciones de marca, producto estrella, proximamente
+   ===================================================================== */
+.marca,.b-marca{background:linear-gradient(100deg,var(--metal) 0%,var(--titulo) 42%,var(--titulo) 58%,var(--metal) 100%);background-size:250% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.marca{animation:brillo 5s linear infinite}
+.b-marca{opacity:0;animation:marcaEntra 1.8s .3s cubic-bezier(.2,.7,.2,1) forwards,brillo 5s 2s linear infinite}
+@keyframes brillo{from{background-position:125% 0}to{background-position:-125% 0}}
+@keyframes marcaEntra{from{opacity:0;letter-spacing:1.1em}to{opacity:1;letter-spacing:.42em}}
+#bienvenida::after{content:"";position:absolute;left:50%;top:50%;width:70vmin;height:70vmin;border-radius:50%;pointer-events:none;z-index:0;
+  background:radial-gradient(circle,rgba(255,255,255,.13),transparent 66%);transform:translate(-50%,-50%);animation:respirar 6s ease-in-out infinite alternate}
+@keyframes respirar{from{opacity:.35;transform:translate(-50%,-50%) scale(.85)}to{opacity:1;transform:translate(-50%,-50%) scale(1.15)}}
+.b-btn,.btn{position:relative;overflow:hidden}
+.b-btn:active,.btn:active{transform:scale(.98)}
+
+/* aparicion al hacer scroll */
+[data-rev]{opacity:0;transform:translateY(28px);transition:opacity 1s ease,transform 1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*80ms)}
+[data-rev].vis{opacity:1;transform:none}
+
+/* banda de marca */
+.ticker{overflow:hidden;border-block:1px solid var(--linea);padding:1.1rem 0;background:var(--carbon)}
+.ticker-in{display:flex;width:max-content;animation:cinta 38s linear infinite}
+.ticker-in span{padding:0 2.2rem;font-family:var(--serif);font-size:1.5rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;white-space:nowrap;color:var(--hueso)}
+.ticker-in span:nth-child(even){color:var(--metal);font-family:var(--sans);font-weight:300;font-size:.8rem;letter-spacing:.4em;align-self:center}
+@keyframes cinta{to{transform:translateX(-50%)}}
+
+/* producto estrella: mas grande y brillante */
+#estrella-sec{padding-block:clamp(4rem,10vw,9rem);position:relative;overflow:hidden;
+  background:radial-gradient(ellipse at 28% 45%,rgba(255,255,255,.12),transparent 58%),radial-gradient(ellipse at 90% 100%,rgba(255,255,255,.05),transparent 50%),var(--carbon)}
+.est-grid{max-width:1700px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(2rem,6vw,6rem)}
+.est-media{position:relative}
+.est-media::before{content:"";position:absolute;inset:-14%;z-index:0;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 62%);filter:blur(34px);animation:halo 5s ease-in-out infinite alternate}
+@keyframes halo{from{opacity:.45;transform:scale(.94)}to{opacity:1;transform:scale(1.06)}}
+.est-media .gal-main{position:relative;z-index:1;box-shadow:0 0 90px rgba(255,255,255,.16),0 0 0 1px rgba(255,255,255,.18);aspect-ratio:4/5}
+.est-media .gal-main img{filter:brightness(1.06) contrast(1.04)}
+.est-media .gal-main::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);animation:destello 6.5s 1.5s ease-in-out infinite}
+@keyframes destello{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+.est-media .gal-thumbs{position:relative;z-index:1}
+.est-etq{display:flex;align-items:center;gap:1rem;color:var(--hueso)}
+.est-etq::before{content:"";width:46px;height:1px;background:var(--hueso);transform-origin:left;animation:linea-est 2.4s ease-in-out infinite alternate}
+@keyframes linea-est{from{transform:scaleX(.3)}to{transform:scaleX(1)}}
+.est-info h2{font-size:clamp(3rem,8vw,7rem);line-height:.95;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--titulo) 65%,var(--negro)) 0%,var(--titulo) 45%,var(--titulo) 55%,color-mix(in srgb,var(--titulo) 65%,var(--negro)) 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:brillo 7s linear infinite}
+.est-info .precio .actual{font-size:2.4rem}
+.est-info .historia{font-size:1.1rem;color:#d0d0d0}
+
+/* tarjetas */
+.card{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover{transform:translateY(-6px)}
+.card h3{position:relative;display:inline-block}
+.card h3::after{content:"";position:absolute;left:0;bottom:-3px;width:100%;height:1px;background:var(--hueso);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover h3::after{transform:scaleX(1)}
+.card .foto{box-shadow:0 0 0 1px var(--linea);transition:box-shadow .6s}
+.card:hover .foto{box-shadow:0 0 40px rgba(255,255,255,.14),0 0 0 1px var(--linea-fuerte)}
+.badge.soon{background:transparent;color:var(--hueso);border:1px solid var(--hueso)}
+.estado.proximo::before{background:#fff;animation:pulso 1.8s ease-in-out infinite}
+.estado.ultimas::before{animation:pulso 1.8s ease-in-out infinite}
+.estado.agotado::before{background:#444}
+@keyframes pulso{50%{opacity:.25;transform:scale(1.5)}}
+.soon-nota{margin-top:1.6rem;padding:1.2rem 1.4rem;border:1px solid var(--linea-fuerte);font-family:var(--serif);font-style:italic;font-size:1.3rem}
+#proximamente-sec{border-top:1px solid var(--linea)}
+#cuenta.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.8)}}
+.panel.on .panel-cuerpo>*{animation:sube .7s .15s ease both}
+@media(max-width:860px){.est-grid{grid-template-columns:1fr}.est-info h2{font-size:clamp(2.6rem,12vw,4rem)}}
+@media(prefers-reduced-motion:reduce){[data-rev]{opacity:1;transform:none}.marca,.b-marca{-webkit-text-fill-color:currentColor;color:var(--titulo);background:none}}
+
+/* fondo con foto en toda la tienda (se activa desde el panel) */
+body.con-fondo{background:linear-gradient(rgba(0,0,0,.74),rgba(0,0,0,.74)),var(--fondo-img) center/cover fixed}
+body.con-fondo .ticker,body.con-fondo #estrella-sec{background-color:rgba(0,0,0,.55)}
+
+/* catalogo: pieza estrella destacada */
+.vista-cuadricula .card.es-estrella{grid-column:span 2}
+.vista-cuadricula .card.es-estrella .foto{aspect-ratio:8/5}
+.vista-carrusel .card.es-estrella{flex-basis:calc(var(--card-w)*1.5)}
+.card.es-estrella .badge{background:var(--hueso);animation:destello-b 2.4s ease-in-out infinite alternate}
+@keyframes destello-b{from{box-shadow:0 0 0 rgba(255,255,255,0)}to{box-shadow:0 0 22px rgba(255,255,255,.8)}}
+
+/* como comprar */
+.pasos{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2rem;max-width:1200px;margin:0 auto}
+.pasos li{border-top:1px solid var(--linea-fuerte);padding-top:1.4rem}
+.pasos b{display:block;font-family:var(--serif);font-size:3.4rem;font-weight:600;line-height:1;color:var(--metal);transition:color .6s}
+.pasos li:hover b{color:var(--hueso)}
+.pasos h3{font-size:1.7rem;margin:.6rem 0 .4rem}
+.pasos p{color:var(--hueso-dim);font-size:.92rem}
+footer a{text-decoration:underline;text-underline-offset:4px}
+
+/* formulario de pago en el carrito */
+.form-pago{display:grid;gap:.9rem;margin-bottom:.4rem}
+.fp{display:block;font-size:.62rem;letter-spacing:.26em;text-transform:uppercase;color:var(--metal)}
+.fp input{width:100%;margin-top:.4rem;background:var(--negro);border:1px solid var(--linea-fuerte);color:var(--hueso);padding:.85rem .9rem;font:inherit;font-size:.95rem;font-weight:300;letter-spacing:0;text-transform:none;border-radius:0;transition:border-color .3s,box-shadow .3s}
+.fp input:focus{outline:none;border-color:var(--hueso);box-shadow:0 0 18px rgba(255,255,255,.12)}
+.fp input.mal{border-color:#d98b7a;animation:temblor .4s}
+@keyframes temblor{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@media(max-width:860px){.pasos{grid-template-columns:1fr}}
+
+section,#estrella-sec{scroll-margin-top:74px}

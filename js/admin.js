@@ -78,10 +78,11 @@ function vProductos() {
       <td><strong>${esc(p.nombre)}</strong>${p.id === est ? '<span class="tag">Estrella</span>' : ''}</td>
       <td>${money(p.precio)}${p.precio_oferta != null ? ` <span class="tag">${money(p.precio_oferta)}</span>` : ''}</td>
       <td>${stockTotal(p)} u. · ${estadoStock(p).texto}</td>
-      <td>${p.activo ? 'Activo' : 'Pausado'}</td>
+      <td>${p.proximamente ? 'Próximamente' : p.activo ? 'Activo' : 'Pausado'}</td>
       <td><div class="row-acc" data-id="${p.id}">
         <button data-a="editar" type="button">Editar</button>
         <button data-a="pausar" type="button">${p.activo ? 'Pausar' : 'Activar'}</button>
+        <button data-a="prox" type="button">${p.proximamente ? 'Lanzar a la venta' : 'Próximamente'}</button>
         <button data-a="estrella" type="button">${p.id === est ? 'Quitar estrella' : 'Hacer estrella'}</button>
         <button data-a="borrar" class="pel" type="button">Eliminar</button></div></td></tr>`).join('')
       || '<tr><td colspan="6" style="color:var(--hueso-dim)">Aún no hay productos.</td></tr>'}
@@ -92,6 +93,7 @@ function vProductos() {
     const id = b.closest('[data-id]').dataset.id, p = A.prods.find(x => x.id === id);
     if (b.dataset.a === 'editar') abrirEditor(p);
     if (b.dataset.a === 'pausar') { const { error } = await db.from('productos').update({ activo: !p.activo }).eq('id', id); fin(error, p.activo ? 'Producto pausado.' : 'Producto activado.'); }
+    if (b.dataset.a === 'prox') { const { error } = await db.from('productos').update({ proximamente: !p.proximamente }).eq('id', id); fin(error, p.proximamente ? 'Producto a la venta.' : 'Marcado como próximamente.'); }
     if (b.dataset.a === 'estrella') { const nuevo = id === est ? null : id; const { error } = await db.from('configuracion_tienda').update({ producto_estrella_id: nuevo }).eq('id', 1); fin(error, nuevo ? 'Producto estrella actualizado.' : 'Sin producto estrella.'); }
     if (b.dataset.a === 'borrar') {
       if (!confirm(`¿Eliminar "${p.nombre}" y sus fotos de forma permanente?`)) return;
@@ -129,6 +131,8 @@ function abrirEditor(p) {
         <div id="imgs-ed"></div>
         <label class="btn borde chico" style="cursor:pointer;margin-top:.4rem">Subir fotos<input type="file" id="p-files" accept="image/jpeg,image/png,image/webp,image/avif" multiple style="display:none"></label></div>
       <label class="check full"><input type="checkbox" id="p-activo" ${v.activo ? 'checked' : ''}> Visible en la tienda</label>
+      <label class="check full"><input type="checkbox" id="p-estrella" ${A.cfg?.producto_estrella_id === A.E.id ? 'checked' : ''}> Producto estrella: aparece grande arriba, como lo más vendido</label>
+      <label class="check full"><input type="checkbox" id="p-prox" ${v.proximamente ? 'checked' : ''}> Próximamente: se muestra, pero todavía no se puede comprar</label>
     </div><div class="err" id="ed-err"></div>
     <button class="btn solido" style="width:100%" type="submit" id="ed-guardar">Guardar producto</button></form></aside>`;
   pintarTallasEd(); pintarImgsEd();
@@ -191,9 +195,11 @@ async function guardarProducto(e) {
   btn.disabled = true; btn.textContent = 'Guardando…';
   try {
     const fila = { id: E.id, nombre: $('#p-nombre').value.trim(), descripcion: $('#p-desc').value, detalle_tecnico: $('#p-tec').value,
-      precio, precio_oferta: oferta, etiqueta_oferta: $('#p-etq').value.trim(), tallas, activo: $('#p-activo').checked,
+      precio, precio_oferta: oferta, etiqueta_oferta: $('#p-etq').value.trim(), tallas, activo: $('#p-activo').checked, proximamente: $('#p-prox').checked,
       orden: parseInt($('#p-orden').value, 10) || 0 };
     let r = await db.from('productos').upsert(fila); if (r.error) throw r.error;
+    const quiereEst = $('#p-estrella').checked, eraEst = A.cfg?.producto_estrella_id === E.id;
+    if (quiereEst !== eraEst) { r = await db.from('configuracion_tienda').update({ producto_estrella_id: quiereEst ? E.id : null }).eq('id', 1); if (r.error) throw r.error; }
 
     if (E.quitadas.length) {
       await db.storage.from(CONFIG.BUCKET).remove(E.quitadas.map(i => i.ruta));
@@ -234,32 +240,46 @@ function vApariencia() {
 
 
 /* ===================== Diseño y bienvenida ===================== */
-const TEMA_BASE = { fondo: '#0a0908', fondo2: '#141210', texto: '#ebe5d8', acento: '#c2b59b' };
+const TEMA_BASE = { fondo: '#000000', bfondo: '#000000', fondo2: '#0e0e0e', productos: '#1b1b1b', texto: '#ffffff', titulos: '#ffffff', acento: '#808080' };
+const COLORES = [['fondo', 'Fondo de la página'], ['bfondo', 'Fondo de la bienvenida'], ['fondo2', 'Fondo de secciones y paneles'],
+  ['productos', 'Fondo de los productos'], ['texto', 'Color de las letras'], ['titulos', 'Títulos y AXIZ'], ['acento', 'Detalles y líneas']];
+const rutaDe = u => (u.split('/object/public/' + CONFIG.BUCKET + '/')[1] || '');
+
+async function subirFondo(f, prefijo) {
+  const z = await comprimir(f), ext = z?.ext || (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const ruta = `_tema/${prefijo}-${crypto.randomUUID()}.${ext}`;
+  const up = await db.storage.from(CONFIG.BUCKET).upload(ruta, z?.blob || f, { cacheControl: '31536000', contentType: z?.type || f.type });
+  if (up.error) throw up.error;
+  return db.storage.from(CONFIG.BUCKET).getPublicUrl(ruta).data.publicUrl;
+}
+
 function vDiseno() {
   const c = A.cfg || {}, t = { ...TEMA_BASE, ...(c.tema || {}) };
-  const col = (k, n) => `<label class="c">${n}<input type="color" id="t-${k}" value="${esc(t[k])}" style="height:48px;padding:.2rem"></label>`;
+  const foto = (id, titulo, url) => `<label class="c">${titulo}<div style="display:flex;gap:1rem;align-items:center;margin-top:.5rem;flex-wrap:wrap">
+      ${url ? `<img src="${esc(url)}" alt="" style="width:90px;height:60px;object-fit:cover">` : '<span style="color:var(--hueso-dim);text-transform:none;letter-spacing:0">Sin foto</span>'}
+      <input type="file" id="${id}" accept="image/jpeg,image/png,image/webp" style="margin:0;flex:1 1 200px">
+      ${url ? `<button type="button" class="btn borde chico" data-quitar="${id}">Quitar</button>` : ''}</div></label>`;
   $('#vista').innerHTML = `<h2 class="serif">Diseño y bienvenida</h2>
-    <p class="ayuda">Cambia los textos de la pantalla de entrada, su foto de fondo y los colores de toda la tienda. Se guarda al pulsar el botón y se ve en la tienda al instante.</p>
-    <form id="f-diseno" style="max-width:640px">
+    <p class="ayuda">Cambia los textos de la pantalla de entrada, los colores de toda la tienda y pon fotos de fondo. Se ve en la tienda al instante.</p>
+    <form id="f-diseno" style="max-width:700px">
       <div class="tallas-t" style="margin-top:0">Pantalla de bienvenida</div>
       <label class="c">Mensaje principal<input id="d-titulo" maxlength="80" value="${esc(c.bienvenida_titulo)}"></label>
       <label class="c">Frase secundaria (opcional)<input id="d-sub" maxlength="120" value="${esc(c.bienvenida_subtitulo)}"></label>
       <label class="c">Texto del botón<input id="d-boton" maxlength="30" value="${esc(c.bienvenida_boton)}"></label>
-      <label class="c">Foto de fondo (opcional)<div style="display:flex;gap:1rem;align-items:center;margin-top:.5rem">
-        ${c.bienvenida_fondo_url ? `<img src="${esc(c.bienvenida_fondo_url)}" alt="" style="width:90px;height:60px;object-fit:cover">` : '<span style="color:var(--hueso-dim);text-transform:none;letter-spacing:0">Sin foto</span>'}
-        <input type="file" id="d-foto" accept="image/jpeg,image/png,image/webp" style="margin:0">
-        ${c.bienvenida_fondo_url ? '<button type="button" class="btn borde chico" id="d-quitar">Quitar</button>' : ''}</div></label>
-      <div class="tallas-t">Colores de la tienda</div>
-      <div class="form-g">${col('fondo', 'Fondo principal')}${col('fondo2', 'Fondo secundario')}${col('texto', 'Texto')}${col('acento', 'Acento')}</div>
-      <button type="button" class="btn borde chico" id="d-reset" style="margin-bottom:1.4rem">Restaurar colores originales</button>
+      ${foto('d-foto-b', 'Foto de fondo de la bienvenida', c.bienvenida_fondo_url)}
+      <div class="tallas-t">Fondo de la tienda</div>
+      ${foto('d-foto-t', 'Foto de fondo para toda la tienda (se oscurece sola para que se lea)', c.fondo_tienda_url)}
+      <div class="tallas-t">Colores</div>
+      <div class="form-g">${COLORES.map(([k, n]) => `<label class="c">${n}<input type="color" id="t-${k}" value="${esc(t[k])}" style="height:48px;padding:.2rem"></label>`).join('')}</div>
+      <button type="button" class="btn borde chico" id="d-reset" style="margin-bottom:1.4rem">Restaurar paleta original (negro, gris, blanco)</button>
       <div class="err" id="d-err"></div>
       <button class="btn solido" type="submit" style="width:100%">Guardar diseño</button></form>`;
   $('#d-reset').onclick = () => Object.entries(TEMA_BASE).forEach(([k, v]) => { $('#t-' + k).value = v; });
-  const rutaDe = u => (u.split('/object/public/' + CONFIG.BUCKET + '/')[1] || '');
-  $('#d-quitar')?.addEventListener('click', async () => {
-    const r = rutaDe(c.bienvenida_fondo_url); if (r) await db.storage.from(CONFIG.BUCKET).remove([r]);
-    const { error } = await db.from('configuracion_tienda').update({ bienvenida_fondo_url: '' }).eq('id', 1);
-    fin(error, 'Foto de fondo quitada.');
+  $('#f-diseno').addEventListener('click', async e => {
+    const b = e.target.closest('[data-quitar]'); if (!b) return;
+    const col = b.dataset.quitar === 'd-foto-b' ? 'bienvenida_fondo_url' : 'fondo_tienda_url';
+    const r = rutaDe(c[col] || ''); if (r) await db.storage.from(CONFIG.BUCKET).remove([r]);
+    const { error } = await db.from('configuracion_tienda').update({ [col]: '' }).eq('id', 1); fin(error, 'Foto quitada.');
   });
   $('#f-diseno').onsubmit = async e => {
     e.preventDefault(); $('#d-err').textContent = '';
@@ -267,14 +287,10 @@ function vDiseno() {
       const cambios = { bienvenida_titulo: $('#d-titulo').value.trim() || 'Bienvenido, querido cliente.',
         bienvenida_subtitulo: $('#d-sub').value.trim(), bienvenida_boton: $('#d-boton').value.trim() || 'Ver colección',
         tema: Object.fromEntries(Object.keys(TEMA_BASE).map(k => [k, $('#t-' + k).value])) };
-      const f = $('#d-foto').files[0];
-      if (f) {
-        const z = await comprimir(f), ext = z?.ext || (f.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-        const ruta = `_tema/bienvenida-${crypto.randomUUID()}.${ext}`;
-        const up = await db.storage.from(CONFIG.BUCKET).upload(ruta, z?.blob || f, { cacheControl: '31536000', contentType: z?.type || f.type });
-        if (up.error) throw up.error;
-        const viejo = rutaDe(c.bienvenida_fondo_url); if (viejo) await db.storage.from(CONFIG.BUCKET).remove([viejo]);
-        cambios.bienvenida_fondo_url = db.storage.from(CONFIG.BUCKET).getPublicUrl(ruta).data.publicUrl;
+      for (const [id, col, pre] of [['d-foto-b', 'bienvenida_fondo_url', 'bienvenida'], ['d-foto-t', 'fondo_tienda_url', 'tienda']]) {
+        const f = $('#' + id).files[0]; if (!f) continue;
+        cambios[col] = await subirFondo(f, pre);
+        const viejo = rutaDe(c[col] || ''); if (viejo) await db.storage.from(CONFIG.BUCKET).remove([viejo]);
       }
       const { error } = await db.from('configuracion_tienda').update(cambios).eq('id', 1);
       if (error) throw error;
@@ -313,12 +329,13 @@ async function vPedidos() {
   $('#vista').innerHTML = `<h2 class="serif">Pedidos</h2><p class="ayuda">Se registran cuando el cliente pulsa el botón de WhatsApp. Úsalo como bitácora y actualiza el estado manualmente.</p><div id="ped">Cargando…</div>`;
   const { data, error } = await db.from('pedidos_log').select('*').order('creado_en', { ascending: false }).limit(100);
   if (error) { $('#ped').textContent = error.message; return; }
-  $('#ped').innerHTML = `<table class="resp"><thead><tr><th>Fecha</th><th>Piezas</th><th>Total</th><th>Estado</th></tr></thead><tbody>${data.map(p => `<tr>
+  $('#ped').innerHTML = `<table class="resp"><thead><tr><th>Fecha</th><th>Piezas</th><th>Total</th><th>Pago / cliente</th><th>Estado</th></tr></thead><tbody>${data.map(p => `<tr>
     <td>${new Date(p.creado_en).toLocaleString('es-VE')}</td>
     <td>${p.items.map(i => `${esc(i.nombre)} (${esc(i.talla)}) x${esc(i.cantidad)}`).join('<br>')}</td>
     <td>${money(p.total)}</td>
+    <td>${esc(p.nota)}</td>
     <td><select data-id="${p.id}">${['enviado_whatsapp', 'pagado', 'entregado', 'cancelado'].map(s => `<option ${p.estado === s ? 'selected' : ''}>${s}</option>`).join('')}</select></td></tr>`).join('')
-    || '<tr><td colspan="4" style="color:var(--hueso-dim)">Sin pedidos todavía.</td></tr>'}</tbody></table>`;
+    || '<tr><td colspan="5" style="color:var(--hueso-dim)">Sin pedidos todavía.</td></tr>'}</tbody></table>`;
   $('#ped').onchange = async e => { if (e.target.dataset.id) { const { error } = await db.from('pedidos_log').update({ estado: e.target.value }).eq('id', e.target.dataset.id); aviso(error ? error.message : 'Estado actualizado.'); } };
 }
 
