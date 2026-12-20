@@ -61,7 +61,7 @@ function aplicarTema() {
                  texto: ['--hueso'], titulos: ['--titulo'], acento: ['--metal', '--metal-claro'] };
   for (const [k, vars] of Object.entries(mapa))
     for (const v of vars) /^#[0-9a-f]{6}$/i.test(t[k] || '') ? st.setProperty(v, t[k]) : st.removeProperty(v);
-  const hx = /^#[0-9a-f]{6}$/i.test(t.fondo || '') ? t.fondo : '#e8e7e4', n = parseInt(hx.slice(1), 16);
+  const hx = /^#[0-9a-f]{6}$/i.test(t.fondo || '') ? t.fondo : '#ffffff', n = parseInt(hx.slice(1), 16);
   const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255, c = lum > 0.5 ? '0,0,0' : '255,255,255';
   st.setProperty('--linea', `rgba(${c},.14)`); st.setProperty('--linea-fuerte', `rgba(${c},.34)`);
   const ff = S.cfg.fondo_tienda_url;

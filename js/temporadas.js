@@ -39,11 +39,11 @@ export function temporadaAuto(now = new Date()) {
 /* ---------------- particulas ---------------- */
 const ORO = ['#d4af37', '#f1d98a', '#ffffff', '#b8942a', '#e8c766'];
 const PAL = {
-  nieve:     { n: 70, colores: ['#ffffff'] },
+  nieve:     { n: 70, colores: ['#ffffff', '#c9ced6', '#9aa3b0'] },
   confeti:   { n: 80, colores: ORO },
   estrellas: { n: 34, colores: ['#f1d98a', '#d4af37', '#ffffff'] },
   petalos:   { n: 38, colores: ['#f6dde1', '#eab9c3', '#ffffff'] },
-  destellos: { n: 40, colores: ['#cfd8e3', '#ffffff', '#8fa3b8'] },
+  destellos: { n: 40, colores: ['#cfd8e3', '#aeb9c7', '#8fa3b8'] },
   burbujas:  { n: 30, colores: ['#bfe3ff', '#ffd6e8', '#fff3b0', '#ffffff'] }
 };
 

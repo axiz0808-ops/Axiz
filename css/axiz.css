@@ -393,13 +393,13 @@ section,#estrella-sec{scroll-margin-top:74px}
    claro, franjas negras, tipografia grande). Solo la tienda: <html class="claro">
    ===================================================================== */
 html.claro{
-  --negro:#e8e7e4; --carbon:#f1f0ed; --tierra:#f8f7f5; --tierra2:#d9d8d4;
-  --hueso:#111111; --titulo:#000000; --hueso-dim:#5e5e5e; --metal:#6f6f6f; --metal-claro:#4a4a4a;
+  --negro:#ffffff; --carbon:#f5f5f5; --tierra:#f5f5f5; --tierra2:#e6e6e6;
+  --hueso:#000000; --titulo:#000000; --hueso-dim:#4d4d4d; --metal:#666666; --metal-claro:#333333;
   --linea:rgba(0,0,0,.14); --linea-fuerte:rgba(0,0,0,.34);
 }
 html.claro body::before{opacity:.035}
 /* franjas y pantalla de bienvenida: siempre negras con texto blanco */
-html.claro #bienvenida,html.claro .ticker,html.claro .beneficios,html.claro #cta-final,html.claro footer{
+html.claro #bienvenida.con-foto,html.claro .ticker,html.claro .beneficios,html.claro #cta-final,html.claro footer{
   --hueso:#fff; --titulo:#fff; --hueso-dim:#b5b5b5; --metal:#9a9a9a; --metal-claro:#cfcfcf; --negro:#000;
   --linea:rgba(255,255,255,.16); --linea-fuerte:rgba(255,255,255,.34); color:#fff}
 html.claro .ticker,html.claro .beneficios,html.claro #cta-final,html.claro footer{background:#000}
@@ -414,7 +414,7 @@ html.claro .top{background:color-mix(in srgb,var(--negro) 90%,transparent);paddi
 html.claro .top nav a{color:var(--hueso)}
 html.claro .card .foto{box-shadow:none;background:var(--tierra2)}
 html.claro .card:hover .foto{box-shadow:0 14px 30px rgba(0,0,0,.16)}
-html.claro .card .agot{background:rgba(232,231,228,.7);color:var(--hueso)}
+html.claro .card .agot{background:rgba(255,255,255,.75);color:var(--hueso)}
 html.claro .card .badge,html.claro .btn.solido{background:#000;color:#fff}
 html.claro .btn.solido:hover{background:#2a2a2a}
 html.claro .est-media::before,html.claro .est-media .gal-main::after{display:none}
@@ -473,3 +473,5 @@ section{padding-block:clamp(2rem,4.5vw,3.4rem)}
   #cta-final h2{font-size:2.1rem}
   #cta-final,#como-comprar{padding-block:2.2rem}
 }
+html.claro .nav-btn{color:var(--hueso)}
+html.claro #temporada .t-msg,html.claro .temporada{border-bottom:0}
