@@ -38,7 +38,7 @@ async function verificar() {
 
 /* ===================== Panel ===================== */
 const GRUPOS = [['Inicio', [['resumen', 'Resumen']]], ['Ventas', [['pedidos', 'Pedidos'], ['promos', 'Promociones']]],
-  ['Catálogo', [['productos', 'Productos'], ['apariencia', 'Apariencia']]], ['Marca', [['diseno', 'Diseño y bienvenida'], ['ambiente', 'Audio y temporadas']]],
+  ['Catálogo', [['productos', 'Productos'], ['categorias', 'Categorías'], ['apariencia', 'Apariencia']]], ['Marca', [['diseno', 'Diseño y bienvenida'], ['ambiente', 'Audio y temporadas']]],
   ['Ajustes', [['pagos', 'Pagos y soporte']]]];
 async function iniciarPanel() {
   app.innerHTML = `<div class="adm-top"><div><a class="marca" href="index.html" title="Ver tienda">AXIZ</a><small>Gestión</small></div>
@@ -55,10 +55,12 @@ async function iniciarPanel() {
 }
 
 async function recargar() {
-  const [p, c] = await Promise.all([
+  const [p, c, k] = await Promise.all([
     db.from('productos').select('*, producto_imagenes(*)').order('orden').order('creado_en', { ascending: false }),
-    db.from('configuracion_tienda').select('*').eq('id', 1).maybeSingle()
+    db.from('configuracion_tienda').select('*').eq('id', 1).maybeSingle(),
+    db.from('categorias').select('*').order('orden').order('nombre')
   ]);
+  A.cats = k.data || [];
   if (p.error) { aviso('Error al leer productos: ' + p.error.message); return; }
   A.prods = p.data.map(x => ({ ...x, imgs: (x.producto_imagenes || []).sort((a, b) => a.orden - b.orden) }));
   A.cfg = c.data;
@@ -67,7 +69,7 @@ async function recargar() {
 
 function render() {
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === A.tab));
-  ({ resumen: vResumen, productos: vProductos, apariencia: vApariencia, diseno: vDiseno, ambiente: vAmbiente, promos: vPromos, pagos: vPagos, pedidos: vPedidos })[A.tab]();
+  ({ resumen: vResumen, categorias: vCategorias, productos: vProductos, apariencia: vApariencia, diseno: vDiseno, ambiente: vAmbiente, promos: vPromos, pagos: vPagos, pedidos: vPedidos })[A.tab]();
 }
 
 /* ===================== Resumen ===================== */
@@ -98,6 +100,41 @@ async function vResumen() {
         <small style="color:var(--hueso-dim)">Conversión: ${pc(e.pedidos, e.visitantes)} de las personas que visitaron (14 días).</small></div></div>
     <p class="ayuda" style="margin-top:1.4rem">El contador no guarda datos personales y no cuenta tus propias visitas cuando tienes la sesión del panel abierta en ese navegador. El origen se detecta por el enlace desde donde llega la persona (TikTok, Instagram, WhatsApp...). Tip: agrega <b>?utm_source=tiktok</b> al enlace que pongas en cada red para medirla con exactitud.</p>`;
   $('#res-c').onclick = e => { const a = e.target.closest('[data-ir]'); if (a) { e.preventDefault(); A.tab = a.dataset.ir; render(); } };
+}
+
+/* ===================== Categorías ===================== */
+function vCategorias() {
+  const cats = A.cats || [], cuenta = id => A.prods.filter(p => p.categoria_id === id).length;
+  $('#vista').innerHTML = `<h2 class="serif">Categorías</h2>
+    <p class="ayuda">Agrupan tus productos en la tienda (por ejemplo: Relojes, Pantalones). El cliente toca una categoría y ve solo esas piezas. Una categoría sin productos no se muestra. Asigna la categoría dentro de cada producto.</p>
+    <form id="f-cat" class="fila-cat"><input id="c-nombre" maxlength="40" placeholder="Nombre de la nueva categoría" required><button class="btn solido" type="submit">Agregar</button></form>
+    <div class="err" id="c-err"></div>
+    ${cats.length ? `<div class="caja">${cats.map(c => `<div class="cat-fila" data-id="${c.id}">
+      <input class="c-nom" value="${esc(c.nombre)}" maxlength="40" aria-label="Nombre">
+      <input class="c-ord" type="number" step="1" value="${c.orden}" aria-label="Orden" title="Orden (menor = primero)">
+      <label class="check" style="margin:0"><input type="checkbox" class="c-act" ${c.activa ? 'checked' : ''}> Visible</label>
+      <small>${cuenta(c.id)} producto(s)</small>
+      <button type="button" class="btn borde chico" data-a="guardar">Guardar</button>
+      <button type="button" class="btn borde chico" data-a="borrar">Eliminar</button></div>`).join('')}</div>` : '<p class="ayuda">Aún no hay categorías. Crea la primera arriba.</p>'}`;
+  $('#f-cat').onsubmit = async e => {
+    e.preventDefault();
+    const nombre = $('#c-nombre').value.trim(); if (!nombre) return;
+    const { error } = await db.from('categorias').insert({ nombre, orden: (A.cats || []).length });
+    if (error) { $('#c-err').textContent = error.code === '23505' ? 'Ya existe una categoría con ese nombre.' : error.message; return; }
+    aviso('Categoría creada.'); await recargar();
+  };
+  $('#vista').onclick = async e => {
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const fila = b.closest('.cat-fila'), id = fila.dataset.id;
+    if (b.dataset.a === 'guardar') {
+      const { error } = await db.from('categorias').update({ nombre: fila.querySelector('.c-nom').value.trim(), orden: Number(fila.querySelector('.c-ord').value) || 0, activa: fila.querySelector('.c-act').checked }).eq('id', id);
+      if (error) { aviso(error.message); return; } aviso('Guardado.'); await recargar();
+    } else if (b.dataset.a === 'borrar') {
+      if (!confirm('¿Eliminar esta categoría? Los productos quedan sin categoría.')) return;
+      const { error } = await db.from('categorias').delete().eq('id', id);
+      if (error) { aviso(error.message); return; } aviso('Categoría eliminada.'); await recargar();
+    }
+  };
 }
 
 /* ===================== Productos ===================== */
@@ -157,6 +194,7 @@ function abrirEditor(p) {
       <label class="c full">Descripción técnica (tela, corte, cuidados)<textarea id="p-tec">${esc(v.detalle_tecnico)}</textarea></label>
       <label class="c">Precio normal (USD)<input id="p-precio" type="number" step="0.01" min="0" required value="${esc(v.precio)}"></label>
       <label class="c">Precio de oferta (vacío = sin oferta)<input id="p-oferta" type="number" step="0.01" min="0" value="${esc(v.precio_oferta ?? '')}"></label>
+      <label class="c">Categoría<select id="p-cat"><option value="">Sin categoría</option>${(A.cats || []).map(c => `<option value="${c.id}" ${v.categoria_id === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></label>
       <label class="c">Etiqueta de oferta<input id="p-etq" maxlength="30" placeholder="Ej. Edición limitada" value="${esc(v.etiqueta_oferta)}"></label>
       <label class="c">Orden en el catálogo<input id="p-orden" type="number" step="1" value="${esc(v.orden)}"></label>
       <div class="full"><div class="tallas-t" style="margin-top:0">Tallas e inventario exacto</div><div id="tallas-ed"></div>
@@ -229,7 +267,7 @@ async function guardarProducto(e) {
   btn.disabled = true; btn.textContent = 'Guardando…';
   try {
     const fila = { id: E.id, nombre: $('#p-nombre').value.trim(), descripcion: $('#p-desc').value, detalle_tecnico: $('#p-tec').value,
-      precio, precio_oferta: oferta, etiqueta_oferta: $('#p-etq').value.trim(), tallas, activo: $('#p-activo').checked, proximamente: $('#p-prox').checked,
+      precio, precio_oferta: oferta, etiqueta_oferta: $('#p-etq').value.trim(), tallas, activo: $('#p-activo').checked, proximamente: $('#p-prox').checked, categoria_id: $('#p-cat').value || null,
       orden: parseInt($('#p-orden').value, 10) || 0 };
     let r = await db.from('productos').upsert(fila); if (r.error) throw r.error;
     const quiereEst = $('#p-estrella').checked, eraEst = A.cfg?.producto_estrella_id === E.id;

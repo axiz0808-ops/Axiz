@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="claro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -35,8 +35,8 @@
 <header class="top">
   <a class="marca-wrap" href="#" aria-label="AXIZ, inicio"><span class="emblema-ico"><svg viewBox="0 0 64 64" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="29"/><path d="M18 47 32 15l14 32M24.2 37.5h15.6"/><path d="M26 47l12-17M38 47 26 30" stroke-width=".8" opacity=".55"/></svg></span><span class="marca">AXIZ</span></a>
   <nav>
-    <a href="#estrella-sec" id="nav-estrella" hidden>Más vendido</a>
     <a href="#coleccion">Colección</a>
+    <a href="#estrella-sec" id="nav-estrella" hidden>Más vendido</a>
     <a href="#proximamente-sec" id="nav-prox" hidden>Próximamente</a>
     <a href="#como-comprar">Cómo comprar</a>
     <button type="button" class="nav-btn" data-action="abrir-seg">Seguimiento</button>
@@ -52,21 +52,8 @@
 </div>
 
 <main>
-  <section id="hero" hidden>
-    <p class="hero-k">AXIZ · La marca que se adapta a todo</p>
-    <h2>Donde el carácter define lo que vistes.</h2>
-    <a class="btn solido" href="#coleccion" style="max-width:280px;margin:2rem auto 0">Ver la colección</a>
-  </section>
-  <section id="estrella-sec" hidden><div id="estrella"></div></section>
 
-  <div class="ticker" aria-hidden="true"><div class="ticker-in"><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span></div></div>
 
-  <ul class="beneficios">
-    <li><b>01</b><span>Pago móvil y divisas</span></li>
-    <li><b>02</b><span>Seguimiento de tu pedido</span></li>
-    <li><b>03</b><span>Atención directa por WhatsApp</span></li>
-    <li><b>04</b><span>Piezas de carácter, hechas para durar</span></li>
-  </ul>
 
   <section id="coleccion">
     <div class="sec-head">
@@ -77,12 +64,21 @@
       </div>
       <span class="sub" id="sub-cat"></span>
     </div>
+    <div id="cats" class="cats" hidden></div>
     <div id="catalogo"><p class="vacio">Cargando la colección.</p></div>
   </section>
+  <section id="estrella-sec" hidden><div id="estrella"></div></section>
   <section id="proximamente-sec" hidden>
     <div class="sec-head"><h2>Próximamente</h2><span class="sub" id="sub-prox"></span></div>
     <div id="proximamente" class="vista-cuadricula t-mediana f-vertical"></div>
   </section>
+  <ul class="beneficios">
+    <li><b>01</b><span>Pago móvil y divisas</span></li>
+    <li><b>02</b><span>Seguimiento de tu pedido</span></li>
+    <li><b>03</b><span>Atención directa por WhatsApp</span></li>
+    <li><b>04</b><span>Piezas de carácter, hechas para durar</span></li>
+  </ul>
+  <div class="ticker" aria-hidden="true"><div class="ticker-in"><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span><span>AXIZ</span><span>La marca que se adapta a todo</span></div></div>
   <section id="como-comprar">
     <div class="sec-head"><h2>Cómo comprar</h2><span class="sub">Simple y directo</span></div>
     <ol class="pasos">

@@ -387,3 +387,89 @@ section,#estrella-sec{scroll-margin-top:74px}
   .pendiente{right:5rem}.pendiente .pend-txt small{display:none}
   .soporte span{display:none}.soporte{padding:.95rem;border-radius:50%}.soporte::before{border-radius:50%}
 }
+
+/* =====================================================================
+   AMBIENTE EDITORIAL CLARO (referencia: tienda minimalista, fondo gris
+   claro, franjas negras, tipografia grande). Solo la tienda: <html class="claro">
+   ===================================================================== */
+html.claro{
+  --negro:#e8e7e4; --carbon:#f1f0ed; --tierra:#f8f7f5; --tierra2:#d9d8d4;
+  --hueso:#111111; --titulo:#000000; --hueso-dim:#5e5e5e; --metal:#6f6f6f; --metal-claro:#4a4a4a;
+  --linea:rgba(0,0,0,.14); --linea-fuerte:rgba(0,0,0,.34);
+}
+html.claro body::before{opacity:.035}
+/* franjas y pantalla de bienvenida: siempre negras con texto blanco */
+html.claro #bienvenida,html.claro .ticker,html.claro .beneficios,html.claro #cta-final,html.claro footer{
+  --hueso:#fff; --titulo:#fff; --hueso-dim:#b5b5b5; --metal:#9a9a9a; --metal-claro:#cfcfcf; --negro:#000;
+  --linea:rgba(255,255,255,.16); --linea-fuerte:rgba(255,255,255,.34); color:#fff}
+html.claro .ticker,html.claro .beneficios,html.claro #cta-final,html.claro footer{background:#000}
+html.claro #cta-final{background:#000;border:0}
+html.claro .ticker{padding:.8rem 0;border:0}
+html.claro .ticker-in span{font-size:1.05rem}
+html.claro .beneficios{border:0}
+html.claro .beneficios li{padding:1.3rem clamp(1rem,2.5vw,2rem)}
+html.claro .beneficios b{font-size:1.2rem}
+html.claro .beneficios span{font-size:.68rem}
+html.claro .top{background:color-mix(in srgb,var(--negro) 90%,transparent);padding:.8rem clamp(1rem,4vw,3rem)}
+html.claro .top nav a{color:var(--hueso)}
+html.claro .card .foto{box-shadow:none;background:var(--tierra2)}
+html.claro .card:hover .foto{box-shadow:0 14px 30px rgba(0,0,0,.16)}
+html.claro .card .agot{background:rgba(232,231,228,.7);color:var(--hueso)}
+html.claro .card .badge,html.claro .btn.solido{background:#000;color:#fff}
+html.claro .btn.solido:hover{background:#2a2a2a}
+html.claro .est-media::before,html.claro .est-media .gal-main::after{display:none}
+html.claro .est-media .gal-main{box-shadow:none;background:var(--tierra2)}
+html.claro .est-media .gal-main img{filter:none}
+html.claro .est-info .historia{color:var(--hueso-dim)}
+html.claro #estrella{background:none;border:0}
+html.claro .temporada{background:#000;color:#fff}
+
+/* ---------- Orden nuevo: coleccion arriba, mas vendido abajo ---------- */
+#coleccion{padding-top:clamp(2rem,4vw,3.2rem);padding-bottom:clamp(2rem,4vw,3.4rem)}
+.sec-head{margin-bottom:1.4rem;padding-bottom:.8rem}
+.sec-head h2{font-size:clamp(1.7rem,3.6vw,2.5rem)}
+.sec-head .sub{font-size:.62rem}
+section{padding-block:clamp(2rem,4.5vw,3.4rem)}
+
+/* categorias */
+.cats{display:flex;gap:.5rem;overflow-x:auto;padding:0 0 1.2rem;margin:0 auto 1.2rem;max-width:1500px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:.55rem 1.15rem;border:1px solid var(--linea-fuerte);font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;transition:.3s;white-space:nowrap}
+.chip:hover{border-color:var(--hueso)}
+.chip.on{background:var(--hueso);color:var(--negro);border-color:var(--hueso)}
+
+/* catalogo compacto */
+.vista-cuadricula{gap:1.8rem 1rem}
+.card h3{font-size:1.2rem;margin-top:.7rem}
+.card .p{font-size:.9rem;margin-top:.25rem}
+.card .e{font-size:.58rem;margin-top:.2rem}
+.card .num{font-size:.56rem}
+
+/* mas vendido: compacto, proporcionado con la imagen */
+#estrella-sec{padding-block:clamp(2rem,4.5vw,3.4rem);background:var(--carbon);border-block:1px solid var(--linea)}
+#estrella-sec::before,#estrella-sec::after{display:none}
+.est-grid{max-width:1100px;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:clamp(1.2rem,4vw,3rem);align-items:center}
+.est-media .gal-main{aspect-ratio:4/5;max-height:560px;margin-inline:auto}
+.est-info h2{font-size:clamp(1.9rem,3.8vw,2.9rem);line-height:1.02;margin-bottom:.8rem;background:none;-webkit-text-fill-color:currentColor;color:var(--titulo);animation:none}
+.est-info .historia{font-size:.95rem;margin-bottom:.4rem}
+.est-info .precio .actual{font-size:1.7rem}
+.est-etq{font-size:.62rem;letter-spacing:.3em;margin-bottom:.7rem}
+.est-info .detalle{margin-top:1rem;font-size:.82rem}
+
+@media(max-width:860px){
+  html.claro .ticker-in span{font-size:.9rem}
+  .est-grid{grid-template-columns:1fr;gap:1.1rem}
+  .est-media .gal-main{aspect-ratio:1/1;max-height:360px;width:100%}
+  .est-info h2{font-size:1.8rem}
+  .est-info .precio .actual{font-size:1.5rem}
+  .vista-cuadricula{grid-template-columns:repeat(2,1fr);gap:1.4rem .7rem}
+  .card h3{font-size:1rem}
+  .card .badge{font-size:.5rem;padding:.2rem .4rem}
+  .sec-head{margin-bottom:1rem}
+  section{padding-inline:.9rem}
+  .beneficios{grid-template-columns:repeat(2,1fr)}
+  .beneficios li{padding:1rem .9rem;flex-direction:column;gap:.2rem}
+  .top nav{gap:1rem}
+  #cta-final h2{font-size:2.1rem}
+  #cta-final,#como-comprar{padding-block:2.2rem}
+}

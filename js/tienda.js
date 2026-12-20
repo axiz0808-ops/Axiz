@@ -20,10 +20,10 @@ const S = {
   form: { nombre: '', tel: '', ref: '', banco: '', monto: '', entrega: '' },
   promo: null,
   pagado: false,
-  seg: { codigo: '', datos: null, error: '', cargando: false }
+  seg: { codigo: '', datos: null, error: '', cargando: false },
+  cats: [], catSel: null
 };
-const venta = () => S.prods.filter(p => !p.proximamente)
-  .sort((a, b) => (b.id === S.cfg.producto_estrella_id) - (a.id === S.cfg.producto_estrella_id));
+const venta = () => S.prods.filter(p => !p.proximamente && (!S.catSel || p.categoria_id === S.catSel));
 const proximos = () => S.prods.filter(p => p.proximamente);
 
 function leerCarrito() { try { return JSON.parse(localStorage.getItem(CLAVE_CARRITO)) || []; } catch { return []; } }
@@ -34,11 +34,13 @@ const prod = id => S.prods.find(p => p.id === id);
 /* Carga de datos                                                      */
 /* ------------------------------------------------------------------ */
 async function cargar() {
-  const [c, p] = await Promise.all([
+  const [c, p, k] = await Promise.all([
     db.from('configuracion_tienda').select('*').eq('id', 1).maybeSingle(),
     db.from('productos').select('*, producto_imagenes(*)').eq('activo', true)
-      .order('orden', { ascending: true }).order('creado_en', { ascending: false })
+      .order('orden', { ascending: true }).order('creado_en', { ascending: false }),
+    db.from('categorias').select('*').eq('activa', true).order('orden').order('nombre')
   ]);
+  S.cats = k?.data || [];
   if (c.data) S.cfg = { ...S.cfg, ...c.data };
   aplicarTema();
   if (p.error) {
@@ -59,6 +61,9 @@ function aplicarTema() {
                  texto: ['--hueso'], titulos: ['--titulo'], acento: ['--metal', '--metal-claro'] };
   for (const [k, vars] of Object.entries(mapa))
     for (const v of vars) /^#[0-9a-f]{6}$/i.test(t[k] || '') ? st.setProperty(v, t[k]) : st.removeProperty(v);
+  const hx = /^#[0-9a-f]{6}$/i.test(t.fondo || '') ? t.fondo : '#e8e7e4', n = parseInt(hx.slice(1), 16);
+  const lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255, c = lum > 0.5 ? '0,0,0' : '255,255,255';
+  st.setProperty('--linea', `rgba(${c},.14)`); st.setProperty('--linea-fuerte', `rgba(${c},.34)`);
   const ff = S.cfg.fondo_tienda_url;
   if (ff) st.setProperty('--fondo-img', `url("${ff.replace(/"/g, '%22')}")`); else st.removeProperty('--fondo-img');
   document.body.classList.toggle('con-fondo', !!ff);
@@ -84,7 +89,7 @@ function limpiarCarrito() {
 }
 
 function pintarTodo() {
-  pintarEstrella(); pintarCatalogo(); pintarProximamente(); pintarCarrito();
+  pintarEstrella(); pintarCategorias(); pintarCatalogo(); pintarProximamente(); pintarCarrito();
   if (S.fichaId) pintarFicha();
   revelar();
 }
@@ -148,7 +153,7 @@ function detalleTecnico(p) {
 /* ------------------------------------------------------------------ */
 function pintarEstrella() {
   const p = prod(S.cfg.producto_estrella_id);
-  $('#estrella-sec').hidden = !p; $('#nav-estrella').hidden = !p; $('#hero').hidden = !!p;
+  $('#estrella-sec').hidden = !p; $('#nav-estrella').hidden = !p;
   if (!p) { $('#estrella').innerHTML = ''; return; }
   $('#estrella').innerHTML = `<div class="est-grid">
     <div class="est-media">${galeria(p, 'est')}</div>
@@ -164,9 +169,8 @@ function pintarEstrella() {
 
 function tarjeta(p, i) {
   const e = estadoStock(p), a = p.imgs[0], b = p.imgs[1];
-  const est = p.id === S.cfg.producto_estrella_id;
-  const insignia = est ? '<span class="badge">Más vendido</span>'
-    : p.proximamente ? '<span class="badge soon">Próximamente</span>'
+  const est = false;
+  const insignia = p.proximamente ? '<span class="badge soon">Próximamente</span>'
     : enOferta(p) ? `<span class="badge">${esc(p.etiqueta_oferta || 'Oferta')}</span>` : '';
   return `<button type="button" class="card${est ? ' es-estrella' : ''}" data-rev style="--i:${i % 6}" data-action="abrir" data-id="${p.id}">
     <div class="foto">
@@ -178,6 +182,15 @@ function tarjeta(p, i) {
     <h3>${esc(p.nombre)}</h3>
     ${p.proximamente ? '' : `<div class="p"><span>${money(precioFinal(p))}</span>${enOferta(p) ? `<s>${money(p.precio)}</s>` : ''}</div>`}
     <div class="e">${e.texto}</div></button>`;
+}
+
+function pintarCategorias() {
+  const usadas = new Set(S.prods.filter(p => !p.proximamente).map(p => p.categoria_id));
+  const lista = S.cats.filter(c => usadas.has(c.id));
+  if (S.catSel && !lista.some(c => c.id === S.catSel)) S.catSel = null;
+  const el = $('#cats'); el.hidden = lista.length < 1;
+  el.innerHTML = lista.length ? `<button type="button" class="chip${!S.catSel ? ' on' : ''}" data-action="cat" data-id="">Todo</button>` +
+    lista.map(c => `<button type="button" class="chip${S.catSel === c.id ? ' on' : ''}" data-action="cat" data-id="${c.id}">${esc(c.nombre)}</button>`).join('') : '';
 }
 
 function pintarCatalogo() {
@@ -505,6 +518,7 @@ const acciones = {
   'abrir-carrito': () => { pintarCarrito(); abrirPanel('carrito'); registrar('checkout'); },
   cerrar,
   abrir: d => { S.fichaId = d.id; pintarFicha(); abrirPanel('ficha'); },
+  cat: d => { S.catSel = d.id || null; pintarCategorias(); pintarCatalogo(); revelar(); },
   talla: d => { S.sel[d.id] = d.t; pintarEstrella(); if (S.fichaId) pintarFicha(); },
   agregar: d => { agregar(d.id); pintarEstrella(); if (S.fichaId) pintarFicha(); },
   comprar: d => { if (agregar(d.id)) { pintarCarrito(); abrirPanel('carrito'); } },
@@ -604,4 +618,5 @@ db.channel('axiz-tienda')
   .on('postgres_changes', { event: '*', schema: 'public', table: 'productos' }, refrescar)
   .on('postgres_changes', { event: '*', schema: 'public', table: 'producto_imagenes' }, refrescar)
   .on('postgres_changes', { event: '*', schema: 'public', table: 'configuracion_tienda' }, refrescar)
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'categorias' }, refrescar)
   .subscribe();
